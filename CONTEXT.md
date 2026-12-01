@@ -15,6 +15,8 @@
 
 生成器使用当前项目 `public/assets/gamedata/latest/excel/` 下的游戏数据快照：`character_table.json`、`building_data.json` 和 `gamedata_const.json`。当前快照以 Torappu 为主，Torappu 缺少的常量字段由 Kengxxiao 快照补充；干员中文分支来自 Torappu `uniequip_table.json`。现有 `sync:torappu` 脚本仍读取 Kengxxiao Excel，重新运行会覆盖此数据来源；旧项目 CSV 和旧控制中枢人工映射表不属于运行时输入。
 
+莫菲丝、罗兰和初旬的数据及中文分支暂由 Kengxxiao 补充，具体提交记录在 `torappu-meta.json`；Torappu 尚缺三人的头像和莫菲丝精二技能图标。莫菲丝的贸易技能按每层梦境额外提供 3% 订单获取效率。
+
 当前设施 key 为 `control`、`trading`、`manufacture`、`power`、`meeting`、`hire`、`processing`、`training`、`recycle`、`dormitory`。加工站和训练室来源技能暂不生成，也不输出警告；回收站效率技能从 `building_data.json.chars`、`buffs` 中的标准干员技能描述解析。
 
 控制中枢的 `部分设施`、`其他设施`、`工作场所` 从当前 `gamedata_const.json` 的术语描述动态展开。特殊比较技能使用 `stack: "max"` 与 `maxGroup` 表达逐设施取最高，而不是在生成阶段求值。

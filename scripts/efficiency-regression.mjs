@@ -1544,6 +1544,16 @@ function runTests(runtime) {
   )[0];
   assert.equal(glasgowTogetherStation?.skillEfficiency, 40);
 
+  const morphsWithDream = calculateEfficiency(
+    tradingWithRoomDocument({
+      trading: ["莫菲丝"],
+      room: "dormitory",
+      roomOperators: ["爱丽丝"],
+    }),
+    catalog,
+  );
+  assert.equal(facilityResult(morphsWithDream, "trading").skillEfficiency, 34);
+
   const hodrerProcessing = calculateEfficiency(
     tradingWithRoomDocument({
       trading: ["赫德雷"],

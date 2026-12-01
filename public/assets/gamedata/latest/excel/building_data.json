@@ -5496,6 +5496,48 @@
       "skillIcon": "bskill_recycle_spd&cost2",
       "roomType": "RECYCLE",
       "description": "进驻回收站时，材料转化效率<@cc.vup>+30%</>"
+    },
+    "trade_ord_spd&limit&bd[001]": {
+      "buffName": "去吧！卡尔顿",
+      "skillIcon": "bskill_tra_spd1",
+      "roomType": "TRADING",
+      "description": "进驻贸易站时，订单获取效率<@cc.vup>+20%</>"
+    },
+    "trade_ord_spd&limit&bd[002]": {
+      "buffName": "去吧！卡尔顿们",
+      "skillIcon": "bskill_tra_spd&limit_dream",
+      "roomType": "TRADING",
+      "description": "进驻贸易站时，订单获取效率<@cc.vup>+25%</>，同时每有1层<$cc.bd_a1_a2><@cc.rem>梦境</></>，则订单获取效率额外<@cc.vup>+3%</>"
+    },
+    "dorm_rec_all[015]": {
+      "buffName": "面面俱到",
+      "skillIcon": "bskill_dorm_all2",
+      "roomType": "DORMITORY",
+      "description": "进驻宿舍时，该宿舍内所有干员的心情每小时恢复<@cc.vup>+0.15</>（同种效果取最高）"
+    },
+    "dorm_rec_all[031]": {
+      "buffName": "无微不至",
+      "skillIcon": "bskill_dorm_all3",
+      "roomType": "DORMITORY",
+      "description": "进驻宿舍时，该宿舍内所有干员的心情每小时恢复<@cc.vup>+0.2</>（同种效果取最高）"
+    },
+    "meet_spd_notOwned[005]": {
+      "buffName": "茶会邀约",
+      "skillIcon": "bskill_meet_spdNotOwned1",
+      "roomType": "MEETING",
+      "description": "进驻会客室时，更容易获得线索板上尚未拥有的线索"
+    },
+    "hire_spd_cost[240]": {
+      "buffName": "社会化训练·α",
+      "skillIcon": "bskill_hire_skgoat3",
+      "roomType": "HIRE",
+      "description": "进驻人力办公室时，人脉资源的联络速度<@cc.vup>+30%</>，心情每小时消耗<@cc.vdown>+1</>"
+    },
+    "hire_spd_cost[250]": {
+      "buffName": "社会化训练·β",
+      "skillIcon": "bskill_hire_skgoat4",
+      "roomType": "HIRE",
+      "description": "进驻人力办公室时，人脉资源的联络速度<@cc.vup>+45%</>，心情每小时消耗<@cc.vdown>+1</>"
     }
   }
 }

@@ -15698,5 +15698,109 @@
     "implementationDate": "2026-11-01 12:00",
     "implementationOrder": 435,
     "branch": "调度者"
+  },
+  "char_4152_morphs": {
+    "name": "莫菲丝",
+    "rarity": "TIER_6",
+    "profession": "CASTER",
+    "subProfessionId": "soulcaster",
+    "isSpChar": false,
+    "phaseCount": 3,
+    "buffChar": [
+      {
+        "buffData": [
+          {
+            "buffId": "trade_ord_spd&limit&bd[001]",
+            "cond": {
+              "phase": "PHASE_0",
+              "level": 1
+            }
+          },
+          {
+            "buffId": "trade_ord_spd&limit&bd[002]",
+            "cond": {
+              "phase": "PHASE_2",
+              "level": 1
+            }
+          }
+        ]
+      },
+      {
+        "buffData": []
+      }
+    ],
+    "branch": "塑灵术师"
+  },
+  "char_4240_roland": {
+    "name": "罗兰",
+    "rarity": "TIER_5",
+    "profession": "SNIPER",
+    "subProfessionId": "mechanizedrifleman",
+    "isSpChar": false,
+    "phaseCount": 3,
+    "buffChar": [
+      {
+        "buffData": [
+          {
+            "buffId": "dorm_rec_all[015]",
+            "cond": {
+              "phase": "PHASE_0",
+              "level": 1
+            }
+          },
+          {
+            "buffId": "dorm_rec_all[031]",
+            "cond": {
+              "phase": "PHASE_2",
+              "level": 1
+            }
+          }
+        ]
+      },
+      {
+        "buffData": [
+          {
+            "buffId": "meet_spd_notOwned[005]",
+            "cond": {
+              "phase": "PHASE_2",
+              "level": 1
+            }
+          }
+        ]
+      }
+    ],
+    "branch": "阵地射手"
+  },
+  "char_4241_renatu": {
+    "name": "初旬",
+    "rarity": "TIER_5",
+    "profession": "MEDIC",
+    "subProfessionId": "incantationmedic",
+    "isSpChar": false,
+    "phaseCount": 3,
+    "buffChar": [
+      {
+        "buffData": [
+          {
+            "buffId": "hire_spd_cost[240]",
+            "cond": {
+              "phase": "PHASE_0",
+              "level": 1
+            }
+          },
+          {
+            "buffId": "hire_spd_cost[250]",
+            "cond": {
+              "phase": "PHASE_2",
+              "level": 1
+            }
+          }
+        ]
+      },
+      {
+        "buffData": []
+      }
+    ],
+    "branch": "咒愈师"
   }
 }

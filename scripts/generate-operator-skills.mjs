@@ -1971,7 +1971,7 @@ function parseTradeEffects(text, target, groups, cond, warn, name) {
   //   b) 每有N点/个XX，则订单获取效率+Y%（乌有·人间烟火 / 泰拉大陆调查团·木天蓼）
   if (
     (m = text.match(
-      /每有([+-]?\d+)[点个](.+?)，则订单获取效率([+-]?\d+(?:\.\d+)?)%/,
+      /每有([+-]?\d+)[点个层](.+?)，则订单获取效率(?:额外)?([+-]?\d+(?:\.\d+)?)%/,
     ))
   ) {
     push({
@@ -1985,7 +1985,7 @@ function parseTradeEffects(text, target, groups, cond, warn, name) {
       },
     });
     text = del(
-      /每有[+-]?\d+[点个].+?，则订单获取效率[+-]?\d+(?:\.\d+)?%/,
+      /每有[+-]?\d+[点个层].+?，则订单获取效率(?:额外)?[+-]?\d+(?:\.\d+)?%/,
       text,
     );
   }
@@ -4052,7 +4052,7 @@ function main() {
       {
         schemaVersion: SCHEMA_VERSION,
         rulesetVersion: rulesetData.version,
-        gameDataVersion: `kengxxiao:${gamedataMeta.excelSource?.commit ?? "master"}`,
+        gameDataVersion: `${gamedataMeta.excelSource?.repository === "Torappu" ? "torappu" : "kengxxiao"}:${gamedataMeta.excelSource?.commit ?? "master"}${gamedataMeta.supplementalExcelSource ? `+kengxxiao:${gamedataMeta.supplementalExcelSource.commit}` : ""}`,
         generatedAt: new Date().toISOString(),
         operators: "operators",
         terms: "terms.json",

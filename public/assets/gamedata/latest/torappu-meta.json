@@ -326,6 +326,9 @@
     "char_4147_mitm_1+.png",
     "char_4148_philae_1+.png",
     "char_4151_tinman_1+.png",
+    "char_4152_morphs.png",
+    "char_4152_morphs_1+.png",
+    "char_4152_morphs_2.png",
     "char_4155_talr_1+.png",
     "char_415_flint_1+.png",
     "char_4162_cathy_1+.png",
@@ -386,6 +389,12 @@
     "char_4236_tmslot_1+.png",
     "char_4237_jcinta_1+.png",
     "char_423_blemsh_1+.png",
+    "char_4240_roland.png",
+    "char_4240_roland_1+.png",
+    "char_4240_roland_2.png",
+    "char_4241_renatu.png",
+    "char_4241_renatu_1+.png",
+    "char_4241_renatu_2.png",
     "char_4244_tocka_1+.png",
     "char_4245_alga_1+.png",
     "char_4246_dminon_1+.png",
@@ -466,5 +475,15 @@
       "gamedata_const.termDescriptionDict.ba.dt.rampage2",
       "gamedata_const.subProfessionDamageTypePairs.dispatcher"
     ]
+  },
+  "supplementalExcelSource": {
+    "repository": "Kengxxiao/ArknightsGameData",
+    "commit": "35949bf82406c91c122011149f099281104d4698",
+    "operators": [
+      "char_4152_morphs",
+      "char_4240_roland",
+      "char_4241_renatu"
+    ],
+    "url": "https://github.com/Kengxxiao/ArknightsGameData/tree/35949bf82406c91c122011149f099281104d4698/zh_CN/gamedata/excel"
   }
 }

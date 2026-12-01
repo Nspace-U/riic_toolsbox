@@ -90,6 +90,18 @@ const cases = [
   ["char_206_gnosis", "幕后指挥", "cc.g.karlan"],
 ];
 
+const morphs = JSON.parse(
+  await readFile(path.join(skillRoot, "char_4152_morphs.json"), "utf8"),
+);
+assert.deepEqual(morphs.chains[0].stages[1].effects, [
+  {
+    target: "trading",
+    stat: "tradeSpd",
+    per: { per: 1, value: 3, source: "basePoint", term: "cc.bd_a1_a2" },
+  },
+  { target: "trading", stat: "tradeSpd", value: 25 },
+]);
+
 const vendla = JSON.parse(
   await readFile(path.join(skillRoot, "char_494_vendla.json"), "utf8"),
 );
