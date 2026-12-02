@@ -13,7 +13,7 @@
 - 规范：`干员技能JSON规范.md`
 - 心情检查表：`public/skill-mood-check.json`
 
-生成器使用 `public/assets/gamedata/latest/excel/` 下的 `character_table.json`、`building_data.json` 和 `gamedata_const.json`。`npm run sync:game-resource` 从 `yuanyan3060/ArknightsGameResource` 同一提交同步 Excel、干员头像、基建技能和物品图标，中文分支取自 `uniequip_table.json`，头像徽标沿用本地资源；同步保留实装日期和顺序。`npm run sync:torappu` 仍使用 Kengxxiao Excel 和 Torappu 图片，两种同步方式写入相同快照；来源和版本记录在 `torappu-meta.json`。项目目前不使用完整立绘。莫菲丝的贸易技能按每层梦境额外提供 3% 订单获取效率。
+生成器使用 `public/assets/gamedata/latest/excel/` 下的 `character_table.json`、`building_data.json` 和 `gamedata_const.json`。`npm run sync:game-resource` 从 `yuanyan3060/ArknightsGameResource` 同一提交同步 Excel、干员头像、基建技能和物品图标，中文分支取自 `uniequip_table.json`，头像徽标沿用本地资源；同步保留实装日期和顺序。`npm run sync:torappu` 仍使用 Kengxxiao Excel 和 Torappu 图片，两种同步方式写入相同快照；来源和版本记录在 `torappu-meta.json`。干员基建技能解锁阶段可能是数字 `0/1/2` 或字符串 `PHASE_0/1/2`，共享解析器和技能生成器均按同一精英阶段理解。项目目前不使用完整立绘。莫菲丝的贸易技能按每层梦境额外提供 3% 订单获取效率。
 
 当前设施 key 为 `control`、`trading`、`manufacture`、`power`、`meeting`、`hire`、`processing`、`training`、`recycle`、`dormitory`。加工站和训练室来源技能暂不生成，也不输出警告；回收站效率技能从 `building_data.json.chars`、`buffs` 中的标准干员技能描述解析。
 

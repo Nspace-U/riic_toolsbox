@@ -20,7 +20,7 @@ export interface TorappuCharacter {
 }
 
 export interface TorappuCondition {
-  phase?: string;
+  phase?: string | number;
   level?: number;
 }
 
@@ -148,7 +148,7 @@ function professionLabel(value: string | undefined): string {
 }
 
 function phaseValue(condition: TorappuCondition | undefined): number {
-  const match = condition?.phase?.match(/\d+/);
+  const match = String(condition?.phase ?? "").match(/\d+/);
   return match ? Number(match[0]) : 0;
 }
 

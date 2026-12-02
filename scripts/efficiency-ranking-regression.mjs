@@ -30,6 +30,41 @@ try {
     "src/pages/EfficiencyRankingPage.vue",
     "utf8",
   );
+  const fixtureBuffs = Object.fromEntries(
+    [0, 1, 2].map((phase) => [String(phase), { buffName: `技能${phase}` }]),
+  );
+  function parseFixture(formatPhase) {
+    return parseTorappuData(
+      {
+        char_fixture: {
+          name: "测试干员",
+          buffChar: [
+            {
+              buffData: [2, 0, 1].map((phase) => ({
+                buffId: String(phase),
+                cond: { phase: formatPhase(phase), level: 1 },
+              })),
+            },
+          ],
+        },
+      },
+      { buffs: fixtureBuffs },
+      {},
+    )[0].skills.map(({ name, unlockCondition }) => ({ name, unlockCondition }));
+  }
+  const expectedUnlocks = [0, 1, 2].map((phase) => ({
+    name: `技能${phase}`,
+    unlockCondition: `精英${phase}`,
+  }));
+  assert.deepEqual(
+    parseFixture((phase) => `PHASE_${phase}`),
+    expectedUnlocks,
+  );
+  assert.deepEqual(
+    parseFixture((phase) => phase),
+    expectedUnlocks,
+  );
+
   const operators = parseTorappuData(characters, building, {});
   const catalog = getRiicEfficiencyCatalog();
   const entries = ranking.buildEfficiencyRankingEntries(operators, catalog);
@@ -234,7 +269,8 @@ try {
                 return;
               }
               assert.ok(
-                Math.abs(withBase - withoutBase - effect.baseValue) < 1e-9,
+                Math.abs(withBase - (withoutBase ?? 0) - effect.baseValue) <
+                  1e-9,
                 `${name} ${stage.name}`,
               );
             }),
