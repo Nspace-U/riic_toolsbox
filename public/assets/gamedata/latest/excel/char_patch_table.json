@@ -14,7 +14,7 @@
       "name": "阿米娅",
       "description": "攻击造成<@ba.kw>法术伤害</>",
       "sortIndex": 0,
-      "spTargetType": "NONE",
+      "spTargetType": 0,
       "spTargetId": null,
       "canUseGeneralPotentialItem": false,
       "canUseActivityPotentialItem": false,
@@ -54,7 +54,7 @@
       "isNotObtainable": false,
       "isSpChar": false,
       "maxPotentialLevel": 5,
-      "rarity": "TIER_5",
+      "rarity": 4,
       "profession": "WARRIOR",
       "subProfessionId": "artsfghter",
       "trait": null,
@@ -95,7 +95,8 @@
                 "palsyImmune": false,
                 "attractImmune": false,
                 "teleportImmune": false,
-                "groundBoundImmune": false
+                "groundBoundImmune": false,
+                "isolateImmune": false
               }
             },
             {
@@ -129,11 +130,12 @@
                 "palsyImmune": false,
                 "attractImmune": false,
                 "teleportImmune": false,
-                "groundBoundImmune": false
+                "groundBoundImmune": false,
+                "isolateImmune": false
               }
             }
           ],
-          "evolveCost": null
+          "evolveCost": []
         },
         {
           "characterPrefabKey": "char_1001_amiya2",
@@ -171,7 +173,8 @@
                 "palsyImmune": false,
                 "attractImmune": false,
                 "teleportImmune": false,
-                "groundBoundImmune": false
+                "groundBoundImmune": false,
+                "isolateImmune": false
               }
             },
             {
@@ -205,7 +208,8 @@
                 "palsyImmune": false,
                 "attractImmune": false,
                 "teleportImmune": false,
-                "groundBoundImmune": false
+                "groundBoundImmune": false,
+                "isolateImmune": false
               }
             }
           ],
@@ -263,7 +267,8 @@
                 "palsyImmune": false,
                 "attractImmune": false,
                 "teleportImmune": false,
-                "groundBoundImmune": false
+                "groundBoundImmune": false,
+                "isolateImmune": false
               }
             },
             {
@@ -297,7 +302,8 @@
                 "palsyImmune": false,
                 "attractImmune": false,
                 "teleportImmune": false,
-                "groundBoundImmune": false
+                "groundBoundImmune": false,
+                "isolateImmune": false
               }
             }
           ],
@@ -328,7 +334,7 @@
           "levelUpCostCond": [
             {
               "unlockCond": {
-                "phase": "PHASE_2",
+                "phase": 2,
                 "level": 1
               },
               "lvlUpTime": 28800,
@@ -352,7 +358,7 @@
             },
             {
               "unlockCond": {
-                "phase": "PHASE_2",
+                "phase": 2,
                 "level": 1
               },
               "lvlUpTime": 57600,
@@ -376,7 +382,7 @@
             },
             {
               "unlockCond": {
-                "phase": "PHASE_2",
+                "phase": 2,
                 "level": 1
               },
               "lvlUpTime": 86400,
@@ -400,7 +406,7 @@
             }
           ],
           "unlockCond": {
-            "phase": "PHASE_0",
+            "phase": 0,
             "level": 1
           }
         },
@@ -411,7 +417,7 @@
           "levelUpCostCond": [
             {
               "unlockCond": {
-                "phase": "PHASE_2",
+                "phase": 2,
                 "level": 1
               },
               "lvlUpTime": 28800,
@@ -435,7 +441,7 @@
             },
             {
               "unlockCond": {
-                "phase": "PHASE_2",
+                "phase": 2,
                 "level": 1
               },
               "lvlUpTime": 57600,
@@ -459,7 +465,7 @@
             },
             {
               "unlockCond": {
-                "phase": "PHASE_2",
+                "phase": 2,
                 "level": 1
               },
               "lvlUpTime": 86400,
@@ -483,18 +489,18 @@
             }
           ],
           "unlockCond": {
-            "phase": "PHASE_1",
+            "phase": 1,
             "level": 1
           }
         }
       ],
-      "displayTokenDict": null,
+      "displayTokenDict": {},
       "talents": [
         {
           "candidates": [
             {
               "unlockCondition": {
-                "phase": "PHASE_1",
+                "phase": 1,
                 "level": 1
               },
               "requiredPotentialRank": 0,
@@ -519,7 +525,7 @@
             },
             {
               "unlockCondition": {
-                "phase": "PHASE_2",
+                "phase": 2,
                 "level": 1
               },
               "requiredPotentialRank": 0,
@@ -547,19 +553,19 @@
       ],
       "potentialRanks": [
         {
-          "type": "BUFF",
+          "type": 0,
           "description": "生命上限+200",
           "buff": {
             "attributes": {
-              "abnormalFlags": null,
-              "abnormalImmunes": null,
-              "abnormalAntis": null,
-              "abnormalCombos": null,
-              "abnormalComboImmunes": null,
+              "abnormalFlags": [],
+              "abnormalImmunes": [],
+              "abnormalAntis": [],
+              "abnormalCombos": [],
+              "abnormalComboImmunes": [],
               "attributeModifiers": [
                 {
-                  "attributeType": "MAX_HP",
-                  "formulaItem": "ADDITION",
+                  "attributeType": 0,
+                  "formulaItem": 0,
                   "value": 200,
                   "loadFromBlackboard": false,
                   "fetchBaseValueFromSourceEntity": false
@@ -567,22 +573,22 @@
               ]
             }
           },
-          "equivalentCost": null
+          "equivalentCost": []
         },
         {
-          "type": "BUFF",
+          "type": 0,
           "description": "部署费用-1",
           "buff": {
             "attributes": {
-              "abnormalFlags": null,
-              "abnormalImmunes": null,
-              "abnormalAntis": null,
-              "abnormalCombos": null,
-              "abnormalComboImmunes": null,
+              "abnormalFlags": [],
+              "abnormalImmunes": [],
+              "abnormalAntis": [],
+              "abnormalCombos": [],
+              "abnormalComboImmunes": [],
               "attributeModifiers": [
                 {
-                  "attributeType": "COST",
-                  "formulaItem": "ADDITION",
+                  "attributeType": 4,
+                  "formulaItem": 0,
                   "value": -1,
                   "loadFromBlackboard": false,
                   "fetchBaseValueFromSourceEntity": false
@@ -590,22 +596,22 @@
               ]
             }
           },
-          "equivalentCost": null
+          "equivalentCost": []
         },
         {
-          "type": "BUFF",
+          "type": 0,
           "description": "攻击力+28",
           "buff": {
             "attributes": {
-              "abnormalFlags": null,
-              "abnormalImmunes": null,
-              "abnormalAntis": null,
-              "abnormalCombos": null,
-              "abnormalComboImmunes": null,
+              "abnormalFlags": [],
+              "abnormalImmunes": [],
+              "abnormalAntis": [],
+              "abnormalCombos": [],
+              "abnormalComboImmunes": [],
               "attributeModifiers": [
                 {
-                  "attributeType": "ATK",
-                  "formulaItem": "ADDITION",
+                  "attributeType": 1,
+                  "formulaItem": 0,
                   "value": 28,
                   "loadFromBlackboard": false,
                   "fetchBaseValueFromSourceEntity": false
@@ -613,22 +619,22 @@
               ]
             }
           },
-          "equivalentCost": null
+          "equivalentCost": []
         },
         {
-          "type": "BUFF",
+          "type": 0,
           "description": "部署费用-1",
           "buff": {
             "attributes": {
-              "abnormalFlags": null,
-              "abnormalImmunes": null,
-              "abnormalAntis": null,
-              "abnormalCombos": null,
-              "abnormalComboImmunes": null,
+              "abnormalFlags": [],
+              "abnormalImmunes": [],
+              "abnormalAntis": [],
+              "abnormalCombos": [],
+              "abnormalComboImmunes": [],
               "attributeModifiers": [
                 {
-                  "attributeType": "COST",
-                  "formulaItem": "ADDITION",
+                  "attributeType": 4,
+                  "formulaItem": 0,
                   "value": -1,
                   "loadFromBlackboard": false,
                   "fetchBaseValueFromSourceEntity": false
@@ -636,22 +642,22 @@
               ]
             }
           },
-          "equivalentCost": null
+          "equivalentCost": []
         },
         {
-          "type": "BUFF",
+          "type": 0,
           "description": "防御力+22",
           "buff": {
             "attributes": {
-              "abnormalFlags": null,
-              "abnormalImmunes": null,
-              "abnormalAntis": null,
-              "abnormalCombos": null,
-              "abnormalComboImmunes": null,
+              "abnormalFlags": [],
+              "abnormalImmunes": [],
+              "abnormalAntis": [],
+              "abnormalCombos": [],
+              "abnormalComboImmunes": [],
               "attributeModifiers": [
                 {
-                  "attributeType": "DEF",
-                  "formulaItem": "ADDITION",
+                  "attributeType": 2,
+                  "formulaItem": 0,
                   "value": 22,
                   "loadFromBlackboard": false,
                   "fetchBaseValueFromSourceEntity": false
@@ -659,7 +665,7 @@
               ]
             }
           },
-          "equivalentCost": null
+          "equivalentCost": []
         }
       ],
       "favorKeyFrames": [
@@ -694,7 +700,8 @@
             "palsyImmune": false,
             "attractImmune": false,
             "teleportImmune": false,
-            "groundBoundImmune": false
+            "groundBoundImmune": false,
+            "isolateImmune": false
           }
         },
         {
@@ -728,14 +735,15 @@
             "palsyImmune": false,
             "attractImmune": false,
             "teleportImmune": false,
-            "groundBoundImmune": false
+            "groundBoundImmune": false,
+            "isolateImmune": false
           }
         }
       ],
       "allSkillLvlup": [
         {
           "unlockCond": {
-            "phase": "PHASE_0",
+            "phase": 0,
             "level": 1
           },
           "lvlUpCost": [
@@ -748,7 +756,7 @@
         },
         {
           "unlockCond": {
-            "phase": "PHASE_0",
+            "phase": 0,
             "level": 1
           },
           "lvlUpCost": [
@@ -766,7 +774,7 @@
         },
         {
           "unlockCond": {
-            "phase": "PHASE_0",
+            "phase": 0,
             "level": 1
           },
           "lvlUpCost": [
@@ -784,7 +792,7 @@
         },
         {
           "unlockCond": {
-            "phase": "PHASE_1",
+            "phase": 1,
             "level": 1
           },
           "lvlUpCost": [
@@ -802,7 +810,7 @@
         },
         {
           "unlockCond": {
-            "phase": "PHASE_1",
+            "phase": 1,
             "level": 1
           },
           "lvlUpCost": [
@@ -820,7 +828,7 @@
         },
         {
           "unlockCond": {
-            "phase": "PHASE_1",
+            "phase": 1,
             "level": 1
           },
           "lvlUpCost": [
@@ -847,7 +855,7 @@
       "name": "阿米娅",
       "description": "攻击造成法术伤害，攻击敌人时为攻击范围内一名友方干员治疗相当于50%伤害的生命值",
       "sortIndex": 0,
-      "spTargetType": "NONE",
+      "spTargetType": 0,
       "spTargetId": null,
       "canUseGeneralPotentialItem": false,
       "canUseActivityPotentialItem": false,
@@ -887,14 +895,14 @@
       "isNotObtainable": false,
       "isSpChar": false,
       "maxPotentialLevel": 5,
-      "rarity": "TIER_5",
+      "rarity": 4,
       "profession": "MEDIC",
       "subProfessionId": "incantationmedic",
       "trait": {
         "candidates": [
           {
             "unlockCondition": {
-              "phase": "PHASE_0",
+              "phase": 0,
               "level": 1
             },
             "requiredPotentialRank": 0,
@@ -948,7 +956,8 @@
                 "palsyImmune": false,
                 "attractImmune": false,
                 "teleportImmune": false,
-                "groundBoundImmune": false
+                "groundBoundImmune": false,
+                "isolateImmune": false
               }
             },
             {
@@ -982,11 +991,12 @@
                 "palsyImmune": false,
                 "attractImmune": false,
                 "teleportImmune": false,
-                "groundBoundImmune": false
+                "groundBoundImmune": false,
+                "isolateImmune": false
               }
             }
           ],
-          "evolveCost": null
+          "evolveCost": []
         },
         {
           "characterPrefabKey": "char_1037_amiya3",
@@ -1024,7 +1034,8 @@
                 "palsyImmune": false,
                 "attractImmune": false,
                 "teleportImmune": false,
-                "groundBoundImmune": false
+                "groundBoundImmune": false,
+                "isolateImmune": false
               }
             },
             {
@@ -1058,7 +1069,8 @@
                 "palsyImmune": false,
                 "attractImmune": false,
                 "teleportImmune": false,
-                "groundBoundImmune": false
+                "groundBoundImmune": false,
+                "isolateImmune": false
               }
             }
           ],
@@ -1116,7 +1128,8 @@
                 "palsyImmune": false,
                 "attractImmune": false,
                 "teleportImmune": false,
-                "groundBoundImmune": false
+                "groundBoundImmune": false,
+                "isolateImmune": false
               }
             },
             {
@@ -1150,7 +1163,8 @@
                 "palsyImmune": false,
                 "attractImmune": false,
                 "teleportImmune": false,
-                "groundBoundImmune": false
+                "groundBoundImmune": false,
+                "isolateImmune": false
               }
             }
           ],
@@ -1181,7 +1195,7 @@
           "levelUpCostCond": [
             {
               "unlockCond": {
-                "phase": "PHASE_2",
+                "phase": 2,
                 "level": 1
               },
               "lvlUpTime": 28800,
@@ -1205,7 +1219,7 @@
             },
             {
               "unlockCond": {
-                "phase": "PHASE_2",
+                "phase": 2,
                 "level": 1
               },
               "lvlUpTime": 57600,
@@ -1229,7 +1243,7 @@
             },
             {
               "unlockCond": {
-                "phase": "PHASE_2",
+                "phase": 2,
                 "level": 1
               },
               "lvlUpTime": 86400,
@@ -1253,7 +1267,7 @@
             }
           ],
           "unlockCond": {
-            "phase": "PHASE_0",
+            "phase": 0,
             "level": 1
           }
         },
@@ -1264,7 +1278,7 @@
           "levelUpCostCond": [
             {
               "unlockCond": {
-                "phase": "PHASE_2",
+                "phase": 2,
                 "level": 1
               },
               "lvlUpTime": 28800,
@@ -1288,7 +1302,7 @@
             },
             {
               "unlockCond": {
-                "phase": "PHASE_2",
+                "phase": 2,
                 "level": 1
               },
               "lvlUpTime": 57600,
@@ -1312,7 +1326,7 @@
             },
             {
               "unlockCond": {
-                "phase": "PHASE_2",
+                "phase": 2,
                 "level": 1
               },
               "lvlUpTime": 86400,
@@ -1336,18 +1350,18 @@
             }
           ],
           "unlockCond": {
-            "phase": "PHASE_1",
+            "phase": 1,
             "level": 1
           }
         }
       ],
-      "displayTokenDict": null,
+      "displayTokenDict": {},
       "talents": [
         {
           "candidates": [
             {
               "unlockCondition": {
-                "phase": "PHASE_1",
+                "phase": 1,
                 "level": 1
               },
               "requiredPotentialRank": 0,
@@ -1372,7 +1386,7 @@
             },
             {
               "unlockCondition": {
-                "phase": "PHASE_2",
+                "phase": 2,
                 "level": 1
               },
               "requiredPotentialRank": 0,
@@ -1400,19 +1414,19 @@
       ],
       "potentialRanks": [
         {
-          "type": "BUFF",
+          "type": 0,
           "description": "生命上限+200",
           "buff": {
             "attributes": {
-              "abnormalFlags": null,
-              "abnormalImmunes": null,
-              "abnormalAntis": null,
-              "abnormalCombos": null,
-              "abnormalComboImmunes": null,
+              "abnormalFlags": [],
+              "abnormalImmunes": [],
+              "abnormalAntis": [],
+              "abnormalCombos": [],
+              "abnormalComboImmunes": [],
               "attributeModifiers": [
                 {
-                  "attributeType": "MAX_HP",
-                  "formulaItem": "ADDITION",
+                  "attributeType": 0,
+                  "formulaItem": 0,
                   "value": 200,
                   "loadFromBlackboard": false,
                   "fetchBaseValueFromSourceEntity": false
@@ -1420,22 +1434,22 @@
               ]
             }
           },
-          "equivalentCost": null
+          "equivalentCost": []
         },
         {
-          "type": "BUFF",
+          "type": 0,
           "description": "部署费用-1",
           "buff": {
             "attributes": {
-              "abnormalFlags": null,
-              "abnormalImmunes": null,
-              "abnormalAntis": null,
-              "abnormalCombos": null,
-              "abnormalComboImmunes": null,
+              "abnormalFlags": [],
+              "abnormalImmunes": [],
+              "abnormalAntis": [],
+              "abnormalCombos": [],
+              "abnormalComboImmunes": [],
               "attributeModifiers": [
                 {
-                  "attributeType": "COST",
-                  "formulaItem": "ADDITION",
+                  "attributeType": 4,
+                  "formulaItem": 0,
                   "value": -1,
                   "loadFromBlackboard": false,
                   "fetchBaseValueFromSourceEntity": false
@@ -1443,22 +1457,22 @@
               ]
             }
           },
-          "equivalentCost": null
+          "equivalentCost": []
         },
         {
-          "type": "BUFF",
+          "type": 0,
           "description": "攻击力+22",
           "buff": {
             "attributes": {
-              "abnormalFlags": null,
-              "abnormalImmunes": null,
-              "abnormalAntis": null,
-              "abnormalCombos": null,
-              "abnormalComboImmunes": null,
+              "abnormalFlags": [],
+              "abnormalImmunes": [],
+              "abnormalAntis": [],
+              "abnormalCombos": [],
+              "abnormalComboImmunes": [],
               "attributeModifiers": [
                 {
-                  "attributeType": "ATK",
-                  "formulaItem": "ADDITION",
+                  "attributeType": 1,
+                  "formulaItem": 0,
                   "value": 22,
                   "loadFromBlackboard": false,
                   "fetchBaseValueFromSourceEntity": false
@@ -1466,22 +1480,22 @@
               ]
             }
           },
-          "equivalentCost": null
+          "equivalentCost": []
         },
         {
-          "type": "BUFF",
+          "type": 0,
           "description": "部署费用-1",
           "buff": {
             "attributes": {
-              "abnormalFlags": null,
-              "abnormalImmunes": null,
-              "abnormalAntis": null,
-              "abnormalCombos": null,
-              "abnormalComboImmunes": null,
+              "abnormalFlags": [],
+              "abnormalImmunes": [],
+              "abnormalAntis": [],
+              "abnormalCombos": [],
+              "abnormalComboImmunes": [],
               "attributeModifiers": [
                 {
-                  "attributeType": "COST",
-                  "formulaItem": "ADDITION",
+                  "attributeType": 4,
+                  "formulaItem": 0,
                   "value": -1,
                   "loadFromBlackboard": false,
                   "fetchBaseValueFromSourceEntity": false
@@ -1489,22 +1503,22 @@
               ]
             }
           },
-          "equivalentCost": null
+          "equivalentCost": []
         },
         {
-          "type": "BUFF",
+          "type": 0,
           "description": "法术抗性+8",
           "buff": {
             "attributes": {
-              "abnormalFlags": null,
-              "abnormalImmunes": null,
-              "abnormalAntis": null,
-              "abnormalCombos": null,
-              "abnormalComboImmunes": null,
+              "abnormalFlags": [],
+              "abnormalImmunes": [],
+              "abnormalAntis": [],
+              "abnormalCombos": [],
+              "abnormalComboImmunes": [],
               "attributeModifiers": [
                 {
-                  "attributeType": "MAGIC_RESISTANCE",
-                  "formulaItem": "ADDITION",
+                  "attributeType": 3,
+                  "formulaItem": 0,
                   "value": 8,
                   "loadFromBlackboard": false,
                   "fetchBaseValueFromSourceEntity": false
@@ -1512,7 +1526,7 @@
               ]
             }
           },
-          "equivalentCost": null
+          "equivalentCost": []
         }
       ],
       "favorKeyFrames": [
@@ -1547,7 +1561,8 @@
             "palsyImmune": false,
             "attractImmune": false,
             "teleportImmune": false,
-            "groundBoundImmune": false
+            "groundBoundImmune": false,
+            "isolateImmune": false
           }
         },
         {
@@ -1581,14 +1596,15 @@
             "palsyImmune": false,
             "attractImmune": false,
             "teleportImmune": false,
-            "groundBoundImmune": false
+            "groundBoundImmune": false,
+            "isolateImmune": false
           }
         }
       ],
       "allSkillLvlup": [
         {
           "unlockCond": {
-            "phase": "PHASE_0",
+            "phase": 0,
             "level": 1
           },
           "lvlUpCost": [
@@ -1601,7 +1617,7 @@
         },
         {
           "unlockCond": {
-            "phase": "PHASE_0",
+            "phase": 0,
             "level": 1
           },
           "lvlUpCost": [
@@ -1619,7 +1635,7 @@
         },
         {
           "unlockCond": {
-            "phase": "PHASE_0",
+            "phase": 0,
             "level": 1
           },
           "lvlUpCost": [
@@ -1637,7 +1653,7 @@
         },
         {
           "unlockCond": {
-            "phase": "PHASE_1",
+            "phase": 1,
             "level": 1
           },
           "lvlUpCost": [
@@ -1655,7 +1671,7 @@
         },
         {
           "unlockCond": {
-            "phase": "PHASE_1",
+            "phase": 1,
             "level": 1
           },
           "lvlUpCost": [
@@ -1673,7 +1689,7 @@
         },
         {
           "unlockCond": {
-            "phase": "PHASE_1",
+            "phase": 1,
             "level": 1
           },
           "lvlUpCost": [

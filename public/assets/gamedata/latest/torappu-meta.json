@@ -1,16 +1,15 @@
 {
-  "source": "Torappu",
-  "sourceUrl": "https://torappu.prts.wiki/diff",
-  "versionId": 366,
-  "clientVersion": "2.7.91",
-  "resVersion": "26-10-29-15-36-11-33649006",
-  "syncedAt": "2026-11-01T01:59:25.540Z",
+  "source": "yuanyan3060/ArknightsGameResource",
+  "sourceUrl": "https://github.com/yuanyan3060/ArknightsGameResource",
+  "clientVersion": "",
+  "resVersion": "26-11-27-15-06-12-14016618",
+  "syncedAt": "2026-12-02T06:09:13.500Z",
   "excelSource": {
-    "repository": "Torappu",
-    "branch": "latest",
-    "commit": "26-10-29-15-36-11-33649006",
-    "path": "gamedata/latest/excel",
-    "url": "https://torappu.prts.wiki/gamedata/latest/excel/"
+    "repository": "yuanyan3060/ArknightsGameResource",
+    "branch": "main",
+    "commit": "74bff017962d60be0f711dae8bd97b2e14fbd807",
+    "path": "gamedata/excel",
+    "url": "https://github.com/yuanyan3060/ArknightsGameResource/tree/74bff017962d60be0f711dae8bd97b2e14fbd807/gamedata/excel"
   },
   "missingAvatars": [
     "char_003_kalts_1+.png",
@@ -326,9 +325,7 @@
     "char_4147_mitm_1+.png",
     "char_4148_philae_1+.png",
     "char_4151_tinman_1+.png",
-    "char_4152_morphs.png",
     "char_4152_morphs_1+.png",
-    "char_4152_morphs_2.png",
     "char_4155_talr_1+.png",
     "char_415_flint_1+.png",
     "char_4162_cathy_1+.png",
@@ -389,12 +386,8 @@
     "char_4236_tmslot_1+.png",
     "char_4237_jcinta_1+.png",
     "char_423_blemsh_1+.png",
-    "char_4240_roland.png",
     "char_4240_roland_1+.png",
-    "char_4240_roland_2.png",
-    "char_4241_renatu.png",
     "char_4241_renatu_1+.png",
-    "char_4241_renatu_2.png",
     "char_4244_tocka_1+.png",
     "char_4245_alga_1+.png",
     "char_4246_dminon_1+.png",
@@ -444,6 +437,7 @@
     "char_499_kaitou_1+.png"
   ],
   "missingItemIcons": [],
+  "missingSkillIcons": [],
   "paths": {
     "characterTable": "gamedata/latest/excel/character_table.json",
     "charPatchTable": "gamedata/latest/excel/char_patch_table.json",
@@ -467,23 +461,5 @@
         "localPath": "raw/profession_large_icon"
       }
     }
-  },
-  "excelFallback": {
-    "repository": "Kengxxiao/ArknightsGameData",
-    "commit": "08ba2aea0e8dba88eff0ec0d2c87e24b4db626f8",
-    "fields": [
-      "gamedata_const.termDescriptionDict.ba.dt.rampage2",
-      "gamedata_const.subProfessionDamageTypePairs.dispatcher"
-    ]
-  },
-  "supplementalExcelSource": {
-    "repository": "Kengxxiao/ArknightsGameData",
-    "commit": "35949bf82406c91c122011149f099281104d4698",
-    "operators": [
-      "char_4152_morphs",
-      "char_4240_roland",
-      "char_4241_renatu"
-    ],
-    "url": "https://github.com/Kengxxiao/ArknightsGameData/tree/35949bf82406c91c122011149f099281104d4698/zh_CN/gamedata/excel"
   }
 }

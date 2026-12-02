@@ -13,9 +13,7 @@
 - 规范：`干员技能JSON规范.md`
 - 心情检查表：`public/skill-mood-check.json`
 
-生成器使用当前项目 `public/assets/gamedata/latest/excel/` 下的游戏数据快照：`character_table.json`、`building_data.json` 和 `gamedata_const.json`。当前快照以 Torappu 为主，Torappu 缺少的常量字段由 Kengxxiao 快照补充；干员中文分支来自 Torappu `uniequip_table.json`。现有 `sync:torappu` 脚本仍读取 Kengxxiao Excel，重新运行会覆盖此数据来源；旧项目 CSV 和旧控制中枢人工映射表不属于运行时输入。
-
-莫菲丝、罗兰和初旬的数据及中文分支暂由 Kengxxiao 补充，具体提交记录在 `torappu-meta.json`；Torappu 尚缺三人的头像和莫菲丝精二技能图标。莫菲丝的贸易技能按每层梦境额外提供 3% 订单获取效率。
+生成器使用 `public/assets/gamedata/latest/excel/` 下的 `character_table.json`、`building_data.json` 和 `gamedata_const.json`。`npm run sync:game-resource` 从 `yuanyan3060/ArknightsGameResource` 同一提交同步 Excel、干员头像、基建技能和物品图标，中文分支取自 `uniequip_table.json`，头像徽标沿用本地资源；同步保留实装日期和顺序。`npm run sync:torappu` 仍使用 Kengxxiao Excel 和 Torappu 图片，两种同步方式写入相同快照；来源和版本记录在 `torappu-meta.json`。项目目前不使用完整立绘。莫菲丝的贸易技能按每层梦境额外提供 3% 订单获取效率。
 
 当前设施 key 为 `control`、`trading`、`manufacture`、`power`、`meeting`、`hire`、`processing`、`training`、`recycle`、`dormitory`。加工站和训练室来源技能暂不生成，也不输出警告；回收站效率技能从 `building_data.json.chars`、`buffs` 中的标准干员技能描述解析。
 
@@ -190,11 +188,11 @@
 
 ## 风险与下一步
 
-- JSON 是效率计算模块消费的中间表示；当前本地快照按 Torappu 优先、Kengxxiao 补充缺失字段保存，来源记录在 `torappu-meta.json`。
+- JSON 是效率计算模块消费的中间表示；当前本地快照来自 `yuanyan3060/ArknightsGameResource`，来源记录在 `torappu-meta.json`。
 - 尚未实现完整库存过程和 `orderProgress` 动态订单状态；效率引擎仍支持精 0 孑逐单积分和固定订单回退。组合计算器精0孑计算方式可切换最高/平均，首件进度按全局默认和逐行覆盖参与计算；效率计算器仍固定最高效率和 0% 首件进度。爆仓设置仍由排班模拟器控制；当前仍按容量速率计算爆仓时间和 `overflowMode` 有效产出截断。
-- 新 Kengxxiao Excel 快照增加术语或改变描述句式时，应先运行生成器检查警告，再更新解析规则或覆盖表。
+- 新 Excel 快照增加术语或改变描述句式时，应先运行生成器检查警告，再更新解析规则或覆盖表。
 - 前端接入时应遵守 `docs/效率计算模块使用说明.md`，并遵守 `干员技能JSON规范.md` 的 `target`、`stat`、`condition`、`per` 与最高值组语义。
-- 网页运行时统一读取 `public/assets/gamedata/latest/` 下的本地游戏数据快照和本地资源；头像徽标、干员头像和基建技能图标继续沿用 Torappu 资源下载到本地，网页不直接请求外链；PRTS 实装顺序只由单独同步脚本写入快照，本次 Excel 同步不读取。计算结果直接区分干员效率与干员技能效率，小卡片首项单独使用不含心情的 `skillEfficiency`，每日产出按产物分别汇总。
+- 网页运行时统一读取 `public/assets/gamedata/latest/` 下的本地游戏数据快照和本地资源；头像徽标、干员头像和基建技能图标均使用本地资源，网页不直接请求外链；PRTS 实装顺序只由单独同步脚本写入快照，本次 Excel 同步不读取。计算结果直接区分干员效率与干员技能效率，小卡片首项单独使用不含心情的 `skillEfficiency`，每日产出按产物分别汇总。
 - 提交前应运行 `npm run lint`、`npm run format:check`、`npm run type-check` 和 `npm run build`；规则升级或新增目录时同步检查忽略范围。Lint 结果按默认规则处理，不为既有代码增加例外。
 - 后续新增房间生成入口应继续调用 `createDefaultRoomAssignment`，避免默认产物规则分散。
 - 仓库仍没有专用模拟器或头像测试；效率计算已有 `npm run test:efficiency` 的 SSR 回归入口。涉及浏览器交互、布局和性能的变更仍需要结合静态检查与实际页面回放验证，未验证的结果不得记录为已完成。

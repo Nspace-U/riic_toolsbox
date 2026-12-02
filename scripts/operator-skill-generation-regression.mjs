@@ -55,6 +55,8 @@ const actualOperatorIds = (await readdir(skillRoot))
   .map((fileName) => fileName.slice(0, -5))
   .sort();
 assert.deepEqual(actualOperatorIds, expectedOperatorIds);
+assert.equal(characterTable.char_300_phenxi.rarity, "TIER_6");
+assert.equal(characterTable.char_4152_morphs.branch, "塑灵术师");
 assert.equal(termsData.schemaVersion, 2);
 assert.deepEqual(
   Object.keys(termsData.terms).sort(),

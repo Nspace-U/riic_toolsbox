@@ -9,20 +9,29 @@ npm install
 npm run dev
 ```
 
-## 同步游戏数据与 Torappu 图片
+## 同步游戏数据与图片
 
-需要更新干员 Excel、基建技能和 Torappu 原始头像/技能图标时运行：
+使用 `yuanyan3060/ArknightsGameResource` 更新干员数据、头像、基建技能和物品图标：
+
+```sh
+npm run sync:game-resource
+npm run generate:operator-skills
+```
+
+该命令使用仓库 `main` 的同一提交读取 Excel 和图片，保留本地实装顺序，头像徽标继续使用已有本地资源。项目当前不使用干员完整立绘。资源版本和提交 SHA 记录在 `torappu-meta.json`。
+
+也可以继续使用原有的 Kengxxiao Excel + Torappu 图片同步方式：
 
 ```sh
 npm run sync:torappu
 npm run generate:operator-skills
 ```
 
-脚本临时按 `Kengxxiao/ArknightsGameData` 的 `master` 最新提交读取 `zh_CN/gamedata/excel/` 中的 JSON，写入 `public/assets/gamedata/latest/excel/`。Torappu 仍提供干员头像、基建技能图标、物品图标和头像徽标；提交 SHA 与 Torappu 资源版本记录在 `torappu-meta.json`。本地技能生成器和效率计算 package 使用这些快照，暂不读取 PRTS 实装顺序。
+两种方式写入相同的本地快照，后运行的同步命令决定数据来源。
 
 ## 可选：同步 PRTS WIKI 实装顺序
 
-需要补充 PRTS WIKI 实装顺序时，可运行以下命令从干员一览页读取 `data-sortid` 和干员上线时间，并写入本地 `character_table.json`。当前 Kengxxiao Excel 数据同步不会调用此命令：
+需要补充 PRTS WIKI 实装顺序时，可运行以下命令从干员一览页读取 `data-sortid` 和干员上线时间，并写入本地 `character_table.json`。游戏数据同步不会调用此命令：
 
 ```sh
 npm run sync:prts

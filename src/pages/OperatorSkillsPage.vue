@@ -338,7 +338,7 @@ onBeforeUnmount(() => {
               >Excel {{ metadata.excelSource.repository }} @
               {{ metadata.excelSource.commit.slice(0, 7) }} ·</template
             ><template v-else>数据版本 {{ metadata.clientVersion }} ·</template>
-            图片 Torappu {{ metadata.resVersion }}</span
+            资源版本 {{ metadata.resVersion }}</span
           >
           <span v-if="assetPreloadResult?.failed" class="operator-data-version">
             {{ assetPreloadResult.failed }} 张图片读取失败

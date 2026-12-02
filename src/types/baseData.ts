@@ -52,7 +52,7 @@ export type BaseSkillTerms = Record<string, SkillTerm>;
 export type RichTextStyles = Record<string, string>;
 
 export interface BaseDataMetadata {
-  versionId: number;
+  versionId?: number;
   source: string;
   sourceUrl: string;
   clientVersion: string;

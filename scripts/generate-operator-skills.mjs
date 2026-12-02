@@ -4052,7 +4052,7 @@ function main() {
       {
         schemaVersion: SCHEMA_VERSION,
         rulesetVersion: rulesetData.version,
-        gameDataVersion: `${gamedataMeta.excelSource?.repository === "Torappu" ? "torappu" : "kengxxiao"}:${gamedataMeta.excelSource?.commit ?? "master"}${gamedataMeta.supplementalExcelSource ? `+kengxxiao:${gamedataMeta.supplementalExcelSource.commit}` : ""}`,
+        gameDataVersion: `${gamedataMeta.excelSource?.repository ?? "unknown"}:${gamedataMeta.excelSource?.commit ?? "unknown"}${gamedataMeta.supplementalExcelSource ? `+${gamedataMeta.supplementalExcelSource.repository}:${gamedataMeta.supplementalExcelSource.commit}` : ""}`,
         generatedAt: new Date().toISOString(),
         operators: "operators",
         terms: "terms.json",
