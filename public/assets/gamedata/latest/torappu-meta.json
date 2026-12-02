@@ -1,15 +1,16 @@
 {
-  "source": "yuanyan3060/ArknightsGameResource",
-  "sourceUrl": "https://github.com/yuanyan3060/ArknightsGameResource",
-  "clientVersion": "",
+  "source": "Torappu",
+  "sourceUrl": "https://torappu.prts.wiki/diff",
+  "versionId": 370,
+  "clientVersion": "2.8.01",
   "resVersion": "26-11-27-15-06-12-14016618",
-  "syncedAt": "2026-12-02T06:09:13.500Z",
+  "syncedAt": "2026-12-02T06:25:55.009Z",
   "excelSource": {
-    "repository": "yuanyan3060/ArknightsGameResource",
-    "branch": "main",
-    "commit": "74bff017962d60be0f711dae8bd97b2e14fbd807",
-    "path": "gamedata/excel",
-    "url": "https://github.com/yuanyan3060/ArknightsGameResource/tree/74bff017962d60be0f711dae8bd97b2e14fbd807/gamedata/excel"
+    "repository": "Torappu",
+    "branch": "latest",
+    "commit": "26-11-27-15-06-12-14016618",
+    "path": "gamedata/26-11-27-15-06-12-14016618/excel",
+    "url": "https://torappu.prts.wiki/gamedata/26-11-27-15-06-12-14016618/excel/"
   },
   "missingAvatars": [
     "char_003_kalts_1+.png",

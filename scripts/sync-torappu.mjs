@@ -122,7 +122,7 @@ async function fetchJson(url, label, options) {
   return response.json();
 }
 
-async function fetchGameData(commitSha) {
+async function fetchKengxxiaoData(commitSha) {
   const headers = {
     Accept: "application/vnd.github+json",
     "X-GitHub-Api-Version": "2022-11-28",
@@ -153,6 +153,20 @@ async function fetchGameData(commitSha) {
     );
   }
   return rawData;
+}
+
+async function fetchTorappuData(resVersion) {
+  const names = [...GAMEDATA_FILES, "uniequip_table"];
+  const entries = await Promise.all(
+    names.map(async (name) => [
+      name,
+      await fetchJson(
+        `${TORAPPU_URL}/gamedata/${encodeURIComponent(resVersion)}/excel/${name}.json`,
+        `Torappu ${name}`,
+      ),
+    ]),
+  );
+  return Object.fromEntries(entries);
 }
 
 async function writeJson(relativePath, value) {
@@ -203,6 +217,7 @@ function selectCharacterTable(
   buildingCharacters,
   operatorIds,
   previousCharacterTable = {},
+  subProfDict = {},
 ) {
   return Object.fromEntries(
     operatorIds.map((operatorId) => {
@@ -212,7 +227,9 @@ function selectCharacterTable(
         previousCharacterTable[operatorId]?.implementationDate;
       const implementationOrder =
         previousCharacterTable[operatorId]?.implementationOrder;
-      const branch = previousCharacterTable[operatorId]?.branch;
+      const branch =
+        subProfDict[character.subProfessionId]?.subProfessionName ??
+        previousCharacterTable[operatorId]?.branch;
       return [
         operatorId,
         {
@@ -390,18 +407,23 @@ async function main() {
     throw new Error("Torappu 没有可用的已完成版本");
   }
 
-  const gameDataCommit = await fetchJson(
-    `${GAMEDATA_REPO_URL}/commits/master`,
-    "Kengxxiao 最新提交",
-    {
-      headers: {
-        Accept: "application/vnd.github+json",
-        "X-GitHub-Api-Version": "2022-11-28",
-        "User-Agent": "riic-tools-data-sync",
-      },
-    },
-  );
-  const rawData = await fetchGameData(gameDataCommit.sha);
+  const useKengxxiao = process.argv.includes("--kengxxiao");
+  const gameDataCommit = useKengxxiao
+    ? await fetchJson(
+        `${GAMEDATA_REPO_URL}/commits/master`,
+        "Kengxxiao 最新提交",
+        {
+          headers: {
+            Accept: "application/vnd.github+json",
+            "X-GitHub-Api-Version": "2022-11-28",
+            "User-Agent": "riic-tools-data-sync",
+          },
+        },
+      )
+    : undefined;
+  const rawData = gameDataCommit
+    ? await fetchKengxxiaoData(gameDataCommit.sha)
+    : await fetchTorappuData(latest.resVersion);
 
   const previousCharacterTable = await readExistingCharacterTable();
 
@@ -410,12 +432,19 @@ async function main() {
       operatorId.startsWith("char_") &&
       rawData.character_table[operatorId]?.name,
   );
+  const missingOperators = Object.keys(previousCharacterTable).filter(
+    (operatorId) => !operatorIds.includes(operatorId),
+  );
+  if (missingOperators.length > 0) {
+    throw new Error(`新数据缺少已有干员：${missingOperators.join(", ")}`);
+  }
   const data = {
     character_table: selectCharacterTable(
       rawData.character_table,
       rawData.building_data.chars ?? {},
       operatorIds,
       previousCharacterTable,
+      rawData.uniequip_table?.subProfDict,
     ),
     char_patch_table: selectAmiyaCharPatchTable(rawData.char_patch_table),
     building_data: selectBuildingData(rawData.building_data, operatorIds),
@@ -471,6 +500,7 @@ async function main() {
   );
   const missingAvatars = [];
   const missingItemIcons = [];
+  const missingSkillIcons = [];
   const missingAvatarMetadataIcons = [];
   let completed = 0;
   const imageTasks = [
@@ -488,6 +518,9 @@ async function main() {
     if (!downloaded && task.directory === "item_icon") {
       missingItemIcons.push(task.fileName);
     }
+    if (!downloaded && task.directory === "build_skill_icon") {
+      missingSkillIcons.push(task.fileName);
+    }
     if (!downloaded && task.localDirectory) {
       missingAvatarMetadataIcons.push(
         `${task.localDirectory}/${task.fileName}`,
@@ -500,6 +533,7 @@ async function main() {
   });
   missingAvatars.sort();
   missingItemIcons.sort();
+  missingSkillIcons.sort();
   missingAvatarMetadataIcons.sort();
   if (missingAvatarMetadataIcons.length > 0) {
     throw new Error(
@@ -508,21 +542,30 @@ async function main() {
   }
 
   await writeJson("gamedata/latest/torappu-meta.json", {
-    source: "Torappu assets + Kengxxiao Excel",
+    source: useKengxxiao ? "Torappu assets + Kengxxiao Excel" : "Torappu",
     sourceUrl: SOURCE_URL,
     versionId: latest.id,
     clientVersion: latest.clientVersion,
     resVersion: latest.resVersion,
     syncedAt: new Date().toISOString(),
-    excelSource: {
-      repository: "Kengxxiao/ArknightsGameData",
-      branch: "master",
-      commit: gameDataCommit.sha,
-      path: GAMEDATA_EXCEL_PATH,
-      url: `https://github.com/Kengxxiao/ArknightsGameData/tree/${gameDataCommit.sha}/${GAMEDATA_EXCEL_PATH}`,
-    },
+    excelSource: gameDataCommit
+      ? {
+          repository: "Kengxxiao/ArknightsGameData",
+          branch: "master",
+          commit: gameDataCommit.sha,
+          path: GAMEDATA_EXCEL_PATH,
+          url: `https://github.com/Kengxxiao/ArknightsGameData/tree/${gameDataCommit.sha}/${GAMEDATA_EXCEL_PATH}`,
+        }
+      : {
+          repository: "Torappu",
+          branch: "latest",
+          commit: latest.resVersion,
+          path: `gamedata/${latest.resVersion}/excel`,
+          url: `${TORAPPU_URL}/gamedata/${latest.resVersion}/excel/`,
+        },
     missingAvatars,
     missingItemIcons,
+    missingSkillIcons,
     paths: {
       characterTable: "gamedata/latest/excel/character_table.json",
       charPatchTable: "gamedata/latest/excel/char_patch_table.json",
@@ -547,17 +590,14 @@ async function main() {
   });
 
   console.log(
-    `数据同步完成：Kengxxiao ${gameDataCommit.sha.slice(0, 7)}；Torappu 图片 ${latest.clientVersion} / ${latest.resVersion}`,
+    `数据同步完成：${gameDataCommit ? `Kengxxiao ${gameDataCommit.sha.slice(0, 7)} + ` : ""}Torappu ${latest.clientVersion} / ${latest.resVersion}`,
   );
   console.log(
     `干员：${operatorIds.length}，基建图标：${skillIcons.size}，物品：${Object.keys(itemTable.items).length}，物品图标：${itemIcons.size}`,
   );
   console.log(
-    `缺失阶段头像：${missingAvatars.length}，缺失物品图标：${missingItemIcons.length}`,
+    `缺失阶段头像：${missingAvatars.length}，缺失物品图标：${missingItemIcons.length}，缺失基建图标：${missingSkillIcons.length}`,
   );
-  if (missingAvatars.length > 0) {
-    console.log(`缺失头像：${missingAvatars.join(", ")}`);
-  }
 }
 
 main().catch((error) => {

@@ -1,8 +1,8 @@
 {
   "schemaVersion": 2,
   "rulesetVersion": "arknights-riic-2026-09",
-  "gameDataVersion": "yuanyan3060/ArknightsGameResource:74bff017962d60be0f711dae8bd97b2e14fbd807",
-  "generatedAt": "2026-12-02T06:09:24.788Z",
+  "gameDataVersion": "Torappu:26-11-27-15-06-12-14016618",
+  "generatedAt": "2026-12-02T06:26:16.852Z",
   "operators": "operators",
   "terms": "terms.json",
   "ruleset": "ruleset.json"

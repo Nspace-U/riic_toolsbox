@@ -35,6 +35,7 @@
     "sync:prts": "node scripts/sync-prts-implementation-dates.mjs",
     "sync:game-resource": "node scripts/sync-game-resource.mjs",
     "sync:torappu": "node scripts/sync-torappu.mjs",
+    "sync:kengxxiao": "node scripts/sync-torappu.mjs --kengxxiao",
     "preview": "vite preview",
     "build-only": "vite build",
     "type-check": "vue-tsc --build"

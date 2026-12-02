@@ -11,23 +11,23 @@ npm run dev
 
 ## 同步游戏数据与图片
 
-使用 `yuanyan3060/ArknightsGameResource` 更新干员数据、头像、基建技能和物品图标：
-
-```sh
-npm run sync:game-resource
-npm run generate:operator-skills
-```
-
-该命令使用仓库 `main` 的同一提交读取 Excel 和图片，保留本地实装顺序，头像徽标继续使用已有本地资源。项目当前不使用干员完整立绘。资源版本和提交 SHA 记录在 `torappu-meta.json`。
-
-也可以继续使用原有的 Kengxxiao Excel + Torappu 图片同步方式：
+使用 Torappu 更新干员数据、头像、基建技能和物品图标：
 
 ```sh
 npm run sync:torappu
 npm run generate:operator-skills
 ```
 
-两种方式写入相同的本地快照，后运行的同步命令决定数据来源。
+该命令使用 Torappu 最新已完成版本的 Excel 和当前图片，中文分支来自 `uniequip_table.json`，保留本地实装顺序。资源版本记录在 `torappu-meta.json`。项目当前不使用干员完整立绘。
+
+也可以使用其他同步方式：
+
+```sh
+npm run sync:kengxxiao
+npm run sync:game-resource
+```
+
+`sync:kengxxiao` 使用 Kengxxiao Excel 和 Torappu 图片；`sync:game-resource` 使用 `yuanyan3060/ArknightsGameResource` 同一提交的 Excel、头像、基建技能和物品图标，头像徽标沿用本地资源。三种方式写入相同的本地快照，后运行的同步命令决定数据来源；同步后需运行 `npm run generate:operator-skills`。
 
 ## 可选：同步 PRTS WIKI 实装顺序
 

@@ -13,7 +13,7 @@
 - 规范：`干员技能JSON规范.md`
 - 心情检查表：`public/skill-mood-check.json`
 
-生成器使用 `public/assets/gamedata/latest/excel/` 下的 `character_table.json`、`building_data.json` 和 `gamedata_const.json`。`npm run sync:game-resource` 从 `yuanyan3060/ArknightsGameResource` 同一提交同步 Excel、干员头像、基建技能和物品图标，中文分支取自 `uniequip_table.json`，头像徽标沿用本地资源；同步保留实装日期和顺序。`npm run sync:torappu` 仍使用 Kengxxiao Excel 和 Torappu 图片，两种同步方式写入相同快照；来源和版本记录在 `torappu-meta.json`。干员基建技能解锁阶段可能是数字 `0/1/2` 或字符串 `PHASE_0/1/2`，共享解析器和技能生成器均按同一精英阶段理解。项目目前不使用完整立绘。莫菲丝的贸易技能按每层梦境额外提供 3% 订单获取效率。
+生成器使用 `public/assets/gamedata/latest/excel/` 下的 `character_table.json`、`building_data.json` 和 `gamedata_const.json`。`npm run sync:torappu` 从 Torappu 最新已完成版本同步 Excel、干员头像、基建技能和物品图标，中文分支取自 `uniequip_table.json`；`npm run sync:kengxxiao` 使用 Kengxxiao Excel 和 Torappu 图片；`npm run sync:game-resource` 使用 `yuanyan3060/ArknightsGameResource` 同一提交的 Excel 和图片。各同步方式保留实装日期和顺序，写入相同快照；来源和版本记录在 `torappu-meta.json`。干员基建技能解锁阶段可能是数字 `0/1/2` 或字符串 `PHASE_0/1/2`，共享解析器和技能生成器均按同一精英阶段理解。项目目前不使用完整立绘。莫菲丝的贸易技能按每层梦境额外提供 3% 订单获取效率。
 
 当前设施 key 为 `control`、`trading`、`manufacture`、`power`、`meeting`、`hire`、`processing`、`training`、`recycle`、`dormitory`。加工站和训练室来源技能暂不生成，也不输出警告；回收站效率技能从 `building_data.json.chars`、`buffs` 中的标准干员技能描述解析。
 
@@ -188,7 +188,7 @@
 
 ## 风险与下一步
 
-- JSON 是效率计算模块消费的中间表示；当前本地快照来自 `yuanyan3060/ArknightsGameResource`，来源记录在 `torappu-meta.json`。
+- JSON 是效率计算模块消费的中间表示；当前本地快照来自 Torappu，来源记录在 `torappu-meta.json`。
 - 尚未实现完整库存过程和 `orderProgress` 动态订单状态；效率引擎仍支持精 0 孑逐单积分和固定订单回退。组合计算器精0孑计算方式可切换最高/平均，首件进度按全局默认和逐行覆盖参与计算；效率计算器仍固定最高效率和 0% 首件进度。爆仓设置仍由排班模拟器控制；当前仍按容量速率计算爆仓时间和 `overflowMode` 有效产出截断。
 - 新 Excel 快照增加术语或改变描述句式时，应先运行生成器检查警告，再更新解析规则或覆盖表。
 - 前端接入时应遵守 `docs/效率计算模块使用说明.md`，并遵守 `干员技能JSON规范.md` 的 `target`、`stat`、`condition`、`per` 与最高值组语义。
