@@ -208,6 +208,7 @@ watch(
   [
     operators,
     terms,
+    skillCardSource,
     selectedOperatorId,
     showOperatorId,
     showTerms,
