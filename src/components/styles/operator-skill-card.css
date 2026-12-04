@@ -10,7 +10,12 @@
     var(--operator-card-avatar-size, 112px) minmax(0, 150px)
     minmax(0, 1fr);
   gap: 20px;
+  row-gap: 8px;
   padding: 16px;
+}
+
+.operator-card :deep(.ant-card-body:has(.operator-term-definitions)) {
+  padding-block-end: 8px;
 }
 
 .operator-card :deep(.ant-card-body)::before,
@@ -97,7 +102,6 @@
   grid-column: 1 / -1;
   display: grid;
   gap: 6px;
-  margin-block-start: 2px;
   min-width: 0;
   padding-block-start: 5px;
   border-block-start: 1px solid #edf0ef;
@@ -208,6 +212,10 @@
   .operator-profile-copy,
   .operator-skills-list {
     grid-column: auto;
+  }
+
+  .operator-term-definitions {
+    margin-block-start: -6px;
   }
 
   .operator-avatar-column :deep(img),
