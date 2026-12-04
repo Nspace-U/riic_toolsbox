@@ -223,6 +223,7 @@ const displayedSkills = computed(() => allSkills.value.filter(isSkillVisible));
             expanded)
         "
         class="operator-hidden-skills-button"
+        size="small"
         type="text"
         @click="emit('toggle-expanded')"
       >

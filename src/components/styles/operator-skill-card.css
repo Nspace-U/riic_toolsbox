@@ -194,6 +194,7 @@
 
 .operator-hidden-skills-button {
   justify-self: start;
+  margin-block-start: -4px;
   padding-inline: 0;
   color: #2f7068;
 }
