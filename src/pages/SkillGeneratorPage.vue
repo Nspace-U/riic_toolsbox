@@ -15,10 +15,10 @@ import type { Operator, OperatorSkill } from "@/types/baseData";
 const { operators, richTextStyles, terms, loading, ready, reload } =
   useBaseData();
 const selectedOperatorId = ref("");
-const showOperatorId = ref(true);
+const showOperatorId = ref(false);
 const showTerms = ref(true);
 const showTermDefinitions = ref(true);
-const showReplaced = ref(false);
+const showReplaced = ref(true);
 const generating = ref(false);
 const generationError = ref("");
 const generatedImageUrl = ref("");
