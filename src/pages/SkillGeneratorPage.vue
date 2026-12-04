@@ -15,7 +15,7 @@ import type { Operator, OperatorSkill } from "@/types/baseData";
 const { operators, richTextStyles, terms, loading, ready, reload } =
   useBaseData();
 const operatorNames = ref("");
-const displayMode = ref<"combined" | "layered">("combined");
+const displayMode = ref<"combined" | "layered">("layered");
 const showOperatorId = ref(false);
 const showTerms = ref(true);
 const showTermDefinitions = ref(true);
@@ -332,8 +332,8 @@ onBeforeUnmount(() => {
                 button-style="solid"
                 option-type="button"
               >
-                <a-radio-button value="combined">整合</a-radio-button>
                 <a-radio-button value="layered">分层</a-radio-button>
+                <a-radio-button value="combined">整合</a-radio-button>
               </a-radio-group>
             </a-form-item>
             <div class="skill-preview-actions">

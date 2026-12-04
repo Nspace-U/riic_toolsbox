@@ -39,7 +39,7 @@ const { operators, loading, errorMessage, ready, reload } = useBaseData();
 
 const selectedOperatorId = ref("");
 const selectedEliteLevel = ref<EliteLevel>(0);
-const avatarDisplayMode = ref<"combined" | "layered">("combined");
+const avatarDisplayMode = ref<"combined" | "layered">("layered");
 const showRarity = ref(true);
 const showEliteLevel = ref(true);
 const showProfession = ref(true);
@@ -426,8 +426,8 @@ onBeforeUnmount(() => {
                 button-style="solid"
                 option-type="button"
               >
-                <a-radio-button value="combined">整合</a-radio-button>
                 <a-radio-button value="layered">分层</a-radio-button>
+                <a-radio-button value="combined">整合</a-radio-button>
               </a-radio-group>
             </a-form-item>
 
