@@ -199,7 +199,7 @@ const displayedSkills = computed(() => allSkills.value.filter(isSkillVisible));
             <a-tag v-if="skill.facility" color="green"
               ><SearchHighlight :query="searchText" :text="skill.facility"
             /></a-tag>
-            <a-tag v-if="isReplaced(skill)" color="orange">被替换</a-tag>
+            <a-tag v-if="isReplaced(skill)">被替换</a-tag>
           </div>
           <h4>
             <SearchHighlight
