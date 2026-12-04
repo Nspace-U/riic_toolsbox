@@ -83,20 +83,6 @@ const AVATAR_METADATA_ICON_GROUPS = {
       "rarity_yellow_5.png",
     ],
   },
-  profession: {
-    sourceDirectory: "profession_large_icon",
-    localDirectory: "profession_large_icon",
-    fileNames: [
-      "icon_profession_caster_large.png",
-      "icon_profession_medic_large.png",
-      "icon_profession_pioneer_large.png",
-      "icon_profession_sniper_large.png",
-      "icon_profession_special_large.png",
-      "icon_profession_support_large.png",
-      "icon_profession_tank_large.png",
-      "icon_profession_warrior_large.png",
-    ],
-  },
 };
 
 async function fetchResponse(url, label, options = {}) {

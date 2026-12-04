@@ -1,4 +1,5 @@
-import { readFile, writeFile } from "node:fs/promises";
+import { createHash } from "node:crypto";
+import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -9,6 +10,20 @@ const CHARACTER_TABLE_PATH =
   "public/assets/gamedata/latest/excel/character_table.json";
 const projectRoot = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const characterTablePath = resolve(projectRoot, CHARACTER_TABLE_PATH);
+const professionIconPath = resolve(
+  projectRoot,
+  "public/assets/raw/profession_icon",
+);
+const professions = [
+  "先锋",
+  "近卫",
+  "狙击",
+  "术师",
+  "医疗",
+  "重装",
+  "辅助",
+  "特种",
+];
 
 const PRTS_HEADERS = {
   accept: "text/html,application/xhtml+xml,application/json",
@@ -159,6 +174,38 @@ async function runPool(items, concurrency, worker) {
   await Promise.all(Array.from({ length: concurrency }, runWorker));
 }
 
+async function syncProfessionIcons() {
+  const missingIcons = [];
+  await mkdir(professionIconPath, { recursive: true });
+  for (const profession of professions) {
+    const fileName = `图标_职业_${profession}.png`;
+    const hash = createHash("md5").update(fileName).digest("hex");
+    const url = `https://media.prts.wiki/${hash[0]}/${hash.slice(0, 2)}/${encodeURIComponent(fileName)}`;
+    let response;
+    for (let attempt = 1; attempt <= 3; attempt += 1) {
+      response = await fetch(url, { headers: PRTS_HEADERS });
+      if (response.ok || response.status === 404 || attempt === 3) break;
+      await sleep(attempt * 250);
+    }
+    if (response.status === 404) {
+      missingIcons.push(fileName);
+      continue;
+    }
+    if (!response.ok) {
+      throw new Error(`${fileName}读取失败（HTTP ${response.status}）`);
+    }
+    const content = Buffer.from(await response.arrayBuffer());
+    if (content.subarray(0, 8).toString("hex") !== "89504e470d0a1a0a") {
+      throw new Error(`${fileName}不是有效的 PNG 文件`);
+    }
+    await writeFile(resolve(professionIconPath, fileName), content);
+  }
+  if (missingIcons.length > 0) {
+    throw new Error(`PRTS 职业图标缺失：${missingIcons.join(", ")}`);
+  }
+  console.log(`PRTS 职业图标同步完成：${professions.length} 张`);
+}
+
 async function main() {
   const characterTable = JSON.parse(await readFile(characterTablePath, "utf8"));
   const operatorEntries = Object.entries(characterTable).filter(
@@ -221,6 +268,7 @@ async function main() {
   if (failures.length > 0) {
     console.log(`未更新干员：${failures.join("、")}`);
   }
+  await syncProfessionIcons();
 }
 
 main().catch((error) => {

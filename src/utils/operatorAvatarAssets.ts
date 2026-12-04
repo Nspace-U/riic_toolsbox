@@ -11,17 +11,6 @@ const PROFESSION_LABELS: Record<string, string> = {
   WARRIOR: "近卫",
 };
 
-const PROFESSION_ICON_FILES: Record<string, string> = {
-  近卫: "icon_profession_warrior_large.png",
-  医疗: "icon_profession_medic_large.png",
-  先锋: "icon_profession_pioneer_large.png",
-  狙击: "icon_profession_sniper_large.png",
-  特种: "icon_profession_special_large.png",
-  辅助: "icon_profession_support_large.png",
-  重装: "icon_profession_tank_large.png",
-  术师: "icon_profession_caster_large.png",
-};
-
 function localAvatarMetadataIconUrl(
   directory: string,
   fileName: string,
@@ -46,8 +35,10 @@ export function getRarityIconUrl(rarity: number): string {
 
 export function getProfessionIconUrl(profession: string): string | undefined {
   const professionLabel = PROFESSION_LABELS[profession] ?? profession;
-  const fileName = PROFESSION_ICON_FILES[professionLabel];
-  return fileName
-    ? localAvatarMetadataIconUrl("profession_large_icon", fileName)
+  return Object.values(PROFESSION_LABELS).includes(professionLabel)
+    ? localAvatarMetadataIconUrl(
+        "profession_icon",
+        encodeURIComponent(`图标_职业_${professionLabel}.png`),
+      )
     : undefined;
 }

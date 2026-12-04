@@ -14,6 +14,28 @@ const vite = await createServer({
 });
 
 try {
+  const { getProfessionIconUrl } = await vite.ssrLoadModule(
+    "/src/utils/operatorAvatarAssets.ts",
+  );
+  for (const [id, name] of Object.entries({
+    PIONEER: "先锋",
+    WARRIOR: "近卫",
+    SNIPER: "狙击",
+    CASTER: "术师",
+    MEDIC: "医疗",
+    TANK: "重装",
+    SUPPORT: "辅助",
+    SPECIAL: "特种",
+  })) {
+    const url = getProfessionIconUrl(id);
+    assert.equal(url, getProfessionIconUrl(name));
+    const fileName = `图标_职业_${name}.png`;
+    assert.ok(url.endsWith(`/profession_icon/${encodeURIComponent(fileName)}`));
+    const icon = readFileSync(`public/assets/raw/profession_icon/${fileName}`);
+    assert.equal(icon.subarray(0, 8).toString("hex"), "89504e470d0a1a0a");
+  }
+  assert.equal(getProfessionIconUrl("unknown"), undefined);
+
   const { default: OperatorAvatarDisplay } = await vite.ssrLoadModule(
     "/src/components/OperatorAvatarDisplay.vue",
   );

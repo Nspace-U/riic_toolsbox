@@ -456,10 +456,6 @@
       "rarity": {
         "sourcePath": "assets/rarity_icon",
         "localPath": "raw/rarity_icon"
-      },
-      "profession": {
-        "sourcePath": "assets/profession_large_icon",
-        "localPath": "raw/profession_large_icon"
       }
     }
   }
