@@ -228,7 +228,10 @@ watch(
   operators,
   (value) => {
     if (!initialized && value.length) {
-      operatorNames.value = value[0]?.name ?? "";
+      operatorNames.value = value
+        .slice(0, 3)
+        .map((operator) => operator.name)
+        .join("\n");
       initialized = true;
     }
   },
