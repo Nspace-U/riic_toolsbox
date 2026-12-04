@@ -89,7 +89,7 @@ async function renderImages(source: HTMLDivElement): Promise<{
   const svgUrl = await toSvg(source, {
     cacheBust: true,
     skipFonts: true,
-    style: { inset: "auto", position: "static", width: "900px" },
+    style: { inset: "auto", position: "static", width: "1160px" },
   });
   const image = await new Promise<HTMLImageElement>((resolve, reject) => {
     const element = new Image();

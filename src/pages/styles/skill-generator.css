@@ -33,14 +33,14 @@
 
 :deep(.skill-card-list) {
   display: grid;
-  width: 900px;
+  width: 1160px;
   gap: 16px;
   background: #f4f6f7;
 }
 
 :deep(.skill-generated-image) {
   display: block;
-  width: 900px;
+  width: 1160px;
   max-width: none;
   height: auto;
 }
