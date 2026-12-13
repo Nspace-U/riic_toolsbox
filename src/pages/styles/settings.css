@@ -32,15 +32,22 @@
   margin-block-start: 12px;
 }
 
+:deep(.settings-simulator-panel > .ant-card-body::before),
+:deep(.settings-simulator-panel > .ant-card-body::after),
+:deep(.settings-progression-item > .ant-card-body::before),
+:deep(.settings-progression-item > .ant-card-body::after) {
+  content: none;
+}
+
 :deep(.settings-simulator-panel .ant-card-body) {
   display: flex;
   flex-direction: column;
-  gap: 24px;
+  gap: 16px;
 }
 
 :deep(.settings-simulator-section) {
   order: 8;
-  padding-block-start: 24px;
+  padding-block-start: 16px;
   border-block-start: 1px solid #e8edec;
 }
 
