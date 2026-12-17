@@ -15729,7 +15729,9 @@
         "buffData": []
       }
     ],
-    "branch": "塑灵术师"
+    "branch": "塑灵术师",
+    "implementationDate": "2026-12-02 12:00",
+    "implementationOrder": 443
   },
   "char_4240_roland": {
     "name": "罗兰",
@@ -15769,7 +15771,9 @@
         ]
       }
     ],
-    "branch": "阵地射手"
+    "branch": "阵地射手",
+    "implementationDate": "2026-12-02 12:00",
+    "implementationOrder": 442
   },
   "char_4241_renatu": {
     "name": "初旬",
@@ -15801,6 +15805,8 @@
         "buffData": []
       }
     ],
-    "branch": "咒愈师"
+    "branch": "咒愈师",
+    "implementationDate": "2026-12-02 12:00",
+    "implementationOrder": 441
   }
 }
