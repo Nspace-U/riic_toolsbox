@@ -1,7 +1,48 @@
-import type { RecycleRules } from "./baseRules";
+import type { RecycleOutputPoolItem, RecycleRules } from "./baseRules";
 import type { RecycleItemOutputRate } from "../../types/efficiency";
 
 export const RECYCLE_OUTPUT_PRODUCT = "精英材料";
+
+function greatestCommonDivisor(a: number, b: number): number {
+  while (b > 0) {
+    const remainder = a % b;
+    a = b;
+    b = remainder;
+  }
+  return a;
+}
+
+function extraPoolDrawShare(
+  pool: NonNullable<RecycleRules["outputPool"]>,
+  normalWeight: number,
+): number {
+  const weights = new Map<number, number>();
+  let advancingWeight = 0;
+  for (const { extraPoolValueChange: progress, weight } of pool.normalItems) {
+    if (progress <= 0 || weight <= 0) continue;
+    weights.set(progress, (weights.get(progress) ?? 0) + weight);
+    advancingWeight += weight;
+  }
+  if (advancingWeight === 0 || pool.extraPoolRequirement <= 0) {
+    return 0;
+  }
+
+  const unit = [...weights.keys()].reduce(greatestCommonDivisor);
+  const requiredSteps = Math.ceil(pool.extraPoolRequirement / unit);
+  const advances = Array.from(weights, ([progress, weight]) => ({
+    steps: progress / unit,
+    weight,
+  }));
+  const expectedDraws = new Float64Array(requiredSteps + 1);
+  for (let remaining = 1; remaining <= requiredSteps; remaining++) {
+    let weightedDraws = normalWeight;
+    for (const { steps, weight } of advances) {
+      weightedDraws += weight * expectedDraws[Math.max(0, remaining - steps)]!;
+    }
+    expectedDraws[remaining] = weightedDraws / advancingWeight;
+  }
+  return 1 / (expectedDraws[requiredSteps]! + 1);
+}
 
 export function expectedRecycleOutputPerDraw(
   rules: RecycleRules | undefined,
@@ -23,19 +64,7 @@ export function expectedRecycleOutputPerDraw(
     return [];
   }
 
-  const expectedExtraProgress =
-    pool.normalItems.reduce(
-      (total, item) => total + item.weight * item.extraPoolValueChange,
-      0,
-    ) / normalWeight;
-  const normalDrawsPerExtra =
-    expectedExtraProgress > 0
-      ? pool.extraPoolRequirement / expectedExtraProgress
-      : Number.POSITIVE_INFINITY;
-  const extraDrawShare =
-    Number.isFinite(normalDrawsPerExtra) && normalDrawsPerExtra > 0
-      ? 1 / (normalDrawsPerExtra + 1)
-      : 0;
+  const extraDrawShare = extraPoolDrawShare(pool, normalWeight);
   const normalDrawShare = 1 - extraDrawShare;
   const outputs = new Map<
     string,
@@ -43,10 +72,10 @@ export function expectedRecycleOutputPerDraw(
   >();
 
   function addPoolItems(
-    items: NonNullable<RecycleRules["outputPool"]>["normalItems"],
+    items: RecycleOutputPoolItem[],
     weight: number,
     share: number,
-  ): void {
+  ) {
     items.forEach((item) => {
       const amount = share * (item.weight / weight) * item.count;
       const current = outputs.get(item.itemId);
