@@ -31,6 +31,7 @@ const props = withDefaults(
     showOperatorId?: boolean;
     showTerms?: boolean;
     showTermDefinitions?: boolean;
+    showSkillTermDefinitions?: boolean;
     searchText?: string;
   }>(),
   {
@@ -42,6 +43,7 @@ const props = withDefaults(
     showOperatorId: true,
     showTerms: true,
     showTermDefinitions: true,
+    showSkillTermDefinitions: false,
     searchText: "",
   },
 );
@@ -105,6 +107,36 @@ function isSkillVisible(skill: OperatorSkill): boolean {
 }
 
 const displayedSkills = computed(() => allSkills.value.filter(isSkillVisible));
+
+const shownTermDefinitions = computed<SkillTermReference[]>(() => {
+  if (!props.showTermDefinitions) {
+    return [];
+  }
+
+  const references: SkillTermReference[] = [];
+  const seenKeys = new Set<string>();
+  const seenNames = new Set<string>();
+  function addReference(term: SkillTermReference): void {
+    if (
+      seenKeys.has(term.key) ||
+      seenNames.has(term.name) ||
+      !termDefinition(term)
+    ) {
+      return;
+    }
+    seenKeys.add(term.key);
+    seenNames.add(term.name);
+    references.push(term);
+  }
+
+  termsForOperator.value.forEach(addReference);
+  if (props.showSkillTermDefinitions) {
+    displayedSkills.value.forEach((skill) => {
+      skill.termReferences.forEach(addReference);
+    });
+  }
+  return references;
+});
 </script>
 
 <template>
@@ -235,16 +267,9 @@ const displayedSkills = computed(() => allSkills.value.filter(isSkillVisible));
       </a-button>
     </div>
 
-    <div
-      v-if="
-        showTermDefinitions &&
-        termsForOperator.some((term) => termDefinition(term))
-      "
-      class="operator-term-definitions"
-    >
+    <div v-if="shownTermDefinitions.length" class="operator-term-definitions">
       <div
-        v-for="term in termsForOperator"
-        v-show="termDefinition(term)"
+        v-for="term in shownTermDefinitions"
         :key="`${term.key}-definition`"
         class="operator-term-definition"
       >

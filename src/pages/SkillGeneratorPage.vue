@@ -19,6 +19,7 @@ const displayMode = ref<"combined" | "layered">("layered");
 const showOperatorId = ref(false);
 const showTerms = ref(true);
 const showTermDefinitions = ref(true);
+const showSkillTermDefinitions = ref(true);
 const showReplaced = ref(true);
 const generating = ref(false);
 const generationError = ref("");
@@ -245,6 +246,7 @@ watch(
     showOperatorId,
     showTerms,
     showTermDefinitions,
+    showSkillTermDefinitions,
     showReplaced,
   ],
   () => {
@@ -323,6 +325,9 @@ onBeforeUnmount(() => {
                   <a-checkbox v-model:checked="showTermDefinitions"
                     >显示术语描述</a-checkbox
                   >
+                  <a-checkbox v-model:checked="showSkillTermDefinitions"
+                    >显示技能内术语描述</a-checkbox
+                  >
                   <a-checkbox v-model:checked="showReplaced"
                     >显示被替换技能</a-checkbox
                   >
@@ -378,6 +383,7 @@ onBeforeUnmount(() => {
               <OperatorSkillCard
                 :operator="operator"
                 :show-operator-id="showOperatorId"
+                :show-skill-term-definitions="showSkillTermDefinitions"
                 :show-term-definitions="showTermDefinitions"
                 :show-terms="showTerms"
                 :rich-text-styles="richTextStyles"
@@ -414,6 +420,7 @@ onBeforeUnmount(() => {
         <OperatorSkillCard
           :operator="operator"
           :show-operator-id="showOperatorId"
+          :show-skill-term-definitions="showSkillTermDefinitions"
           :show-term-definitions="showTermDefinitions"
           :show-terms="showTerms"
           :rich-text-styles="richTextStyles"

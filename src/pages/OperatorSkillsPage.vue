@@ -64,6 +64,7 @@ const showReplaced = ref(false);
 const showOperatorId = ref(false);
 const showTerms = ref(true);
 const showTermDefinitions = ref(true);
+const showSkillTermDefinitions = ref(true);
 const sortMode = ref<SortMode>("implementationOrder");
 const expandedOperatorIds = ref(new Set<string>());
 let filterUpdateTimer: number | undefined;
@@ -419,6 +420,9 @@ onBeforeUnmount(() => {
         <a-checkbox v-model:checked="showTermDefinitions"
           >显示术语描述</a-checkbox
         >
+        <a-checkbox v-model:checked="showSkillTermDefinitions"
+          >显示技能内术语描述</a-checkbox
+        >
         <span v-if="ready" class="operator-filter-count"
           >当前显示 {{ filteredOperatorRows.length }} 名干员 ·
           {{ visibleSkillCount }} 条技能</span
@@ -444,11 +448,13 @@ onBeforeUnmount(() => {
             showOperatorId,
             showTerms,
             showTermDefinitions,
+            showSkillTermDefinitions,
             searchText,
           ]"
           :operator="row.operator"
           :operator-terms="row.terms"
           :show-operator-id="showOperatorId"
+          :show-skill-term-definitions="showSkillTermDefinitions"
           :show-term-definitions="showTermDefinitions"
           :show-terms="showTerms"
           :rich-text-styles="richTextStyles"
