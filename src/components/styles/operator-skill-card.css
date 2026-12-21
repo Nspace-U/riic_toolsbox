@@ -192,6 +192,10 @@
   line-height: 1.4;
 }
 
+.operator-skill-copy h4 :deep(.search-highlight) {
+  padding-inline: 0;
+}
+
 .operator-skill-copy :deep(.rich-description) {
   grid-column: 1 / -1;
   grid-row: 2;
