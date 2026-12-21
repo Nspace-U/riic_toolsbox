@@ -190,6 +190,12 @@ const displayedSkills = computed(() => allSkills.value.filter(isSkillVisible));
           <span v-else>{{ skill.name.slice(0, 1) || "?" }}</span>
         </div>
         <div class="operator-skill-copy">
+          <h4>
+            <SearchHighlight
+              :query="searchText"
+              :text="skill.name || '未命名技能'"
+            />
+          </h4>
           <div class="operator-skill-meta">
             <a-tag color="cyan"
               ><SearchHighlight
@@ -201,12 +207,6 @@ const displayedSkills = computed(() => allSkills.value.filter(isSkillVisible));
             /></a-tag>
             <a-tag v-if="isReplaced(skill)">被替换</a-tag>
           </div>
-          <h4>
-            <SearchHighlight
-              :query="searchText"
-              :text="skill.name || '未命名技能'"
-            />
-          </h4>
           <RichTextDescription
             v-if="skill.description"
             :highlight-query="searchText"

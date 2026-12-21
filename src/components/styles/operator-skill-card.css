@@ -7,7 +7,7 @@
 .operator-card :deep(.ant-card-body) {
   display: grid;
   grid-template-columns:
-    var(--operator-card-avatar-size, 112px) minmax(0, 150px)
+    var(--operator-card-avatar-size, 112px) minmax(0, 180px)
     minmax(0, 1fr);
   gap: 20px;
   row-gap: 8px;
@@ -71,25 +71,28 @@
 .operator-tags {
   display: flex;
   flex-wrap: wrap;
-  gap: 4px;
+  gap: 6px;
 }
 
 .operator-tags :deep(.ant-tag),
 .operator-skill-meta :deep(.ant-tag) {
   margin-inline-end: 0;
+  padding-inline: 8px;
+  font-size: 14px;
+  line-height: 24px;
 }
 
 .operator-terms {
   display: grid;
   gap: 3px;
   color: #647275;
-  font-size: 12px;
+  font-size: 14px;
   line-height: 1.6;
 }
 
 .operator-terms-label {
   color: #879294;
-  font-size: 11px;
+  font-size: 12px;
 }
 
 .operator-terms-list {
@@ -134,7 +137,7 @@
 }
 
 .operator-skill-row--replaced {
-  margin-inline: -8px;
+  margin-inline: -9px;
   padding: 8px;
   border: 1px solid #d9d9d9;
   border-radius: 4px;
@@ -162,23 +165,38 @@
 }
 
 .operator-skill-copy {
+  display: grid;
+  grid-template-columns: 140px minmax(0, 1fr);
+  align-items: center;
+  column-gap: 16px;
+  row-gap: 4px;
   min-width: 0;
 }
 
 .operator-skill-meta {
+  grid-column: 2;
+  grid-row: 1;
   display: flex;
   flex-wrap: wrap;
-  gap: 4px;
-  margin-block-end: 4px;
+  gap: 4px 6px;
+  min-width: 0;
 }
 
 .operator-skill-copy h4 {
+  grid-column: 1;
+  grid-row: 1;
   margin: 0;
-  margin-block-end: 3px;
   color: #253238;
   font-size: 15px;
   font-weight: 650;
   line-height: 1.4;
+}
+
+.operator-skill-copy :deep(.rich-description) {
+  grid-column: 1 / -1;
+  grid-row: 2;
+  font-size: 14px;
+  line-height: 1.65;
 }
 
 .operator-term-definition :deep(.rich-description) {
@@ -197,6 +215,19 @@
   margin-block-start: -4px;
   padding-inline: 0;
   color: #2f7068;
+}
+
+@media (max-width: 1060px) {
+  .operator-card :deep(.ant-card-body) {
+    grid-template-columns: var(--operator-card-avatar-size, 112px) minmax(
+        0,
+        1fr
+      );
+  }
+
+  .operator-skills-list {
+    grid-column: 1 / -1;
+  }
 }
 
 @media (max-width: 600px) {
@@ -227,5 +258,9 @@
   .operator-skill-row {
     grid-template-columns: max-content minmax(0, 1fr);
     gap: 8px;
+  }
+
+  .operator-skill-copy {
+    column-gap: 12px;
   }
 }
