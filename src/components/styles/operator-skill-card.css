@@ -199,6 +199,7 @@
 .operator-skill-copy :deep(.rich-description) {
   grid-column: 1 / -1;
   grid-row: 2;
+  color: #253238;
   font-size: 14px;
   line-height: 1.65;
 }
