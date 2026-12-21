@@ -92,7 +92,7 @@
 
 .operator-terms-label {
   color: #879294;
-  font-size: 12px;
+  font-size: 14px;
 }
 
 .operator-terms-list {
@@ -122,7 +122,7 @@
 .operator-skills-list {
   grid-column: 3;
   display: grid;
-  align-content: start;
+  align-content: center;
   gap: 8px;
   min-width: 0;
 }
@@ -166,9 +166,9 @@
 
 .operator-skill-copy {
   display: grid;
-  grid-template-columns: 140px minmax(0, 1fr);
+  grid-template-columns: 156px minmax(0, 1fr);
   align-items: center;
-  column-gap: 16px;
+  column-gap: 8px;
   row-gap: 4px;
   min-width: 0;
 }
@@ -187,7 +187,7 @@
   grid-row: 1;
   margin: 0;
   color: #253238;
-  font-size: 15px;
+  font-size: 17px;
   font-weight: 650;
   line-height: 1.4;
 }
@@ -259,8 +259,20 @@
     grid-template-columns: max-content minmax(0, 1fr);
     gap: 8px;
   }
+}
 
+@media (max-width: 480px) {
   .operator-skill-copy {
-    column-gap: 12px;
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .operator-skill-meta {
+    grid-column: 1;
+    grid-row: 2;
+  }
+
+  .operator-skill-copy :deep(.rich-description) {
+    grid-column: 1;
+    grid-row: 3;
   }
 }
