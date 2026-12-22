@@ -92,7 +92,12 @@ try {
         termReferences: [affiliation],
       })),
     },
-    terms: { [affiliation.key]: { ...affiliation, definition: "成员描述" } },
+    terms: {
+      [affiliation.key]: {
+        ...affiliation,
+        definition: "包含以下干员\n能天使、德克萨斯",
+      },
+    },
     richTextStyles: {},
     showSkillTermDefinitions: true,
   });
@@ -103,6 +108,7 @@ try {
   assert.doesNotMatch(cardHtml, /ant-tag|被替换|贸易站|精英0|技能术语/);
   assert.ok(!cardHtml.replace(/<[^>]*>/g, "").includes(operator.id));
   assert.match(cardHtml, /所属术语/);
+  assert.match(cardHtml, /包含以下干员\s+能天使、德克萨斯/);
   assert.deepEqual(
     [
       ...cardHtml.matchAll(

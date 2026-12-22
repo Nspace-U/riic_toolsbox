@@ -74,12 +74,8 @@ function skillKey(skill: OperatorSkill): string {
   return `${skill.slot}-${skill.name}-${skill.unlockCondition}`;
 }
 
-function termDefinition(term: SkillTermReference): string | undefined {
-  return props.terms[term.key]?.definition;
-}
-
-function termNote(term: SkillTermReference): string {
-  return termDefinition(term)?.replace(/^包含以下干员\r?\n/, "") ?? "";
+function termDefinition(term: SkillTermReference): string {
+  return props.terms[term.key]?.definition ?? "";
 }
 
 const allSkills = computed(() => props.skills ?? props.operator.skills);
@@ -242,7 +238,7 @@ const termGroups = computed<TermGroup[]>(() => {
                     :rich-text-styles="richTextStyles"
                     :term-definition-depth="1"
                     :terms="terms"
-                    :text="termDefinition(term) ?? ''"
+                    :text="termDefinition(term)"
                   />
                 </div>
               </template>
@@ -255,7 +251,7 @@ const termGroups = computed<TermGroup[]>(() => {
               :rich-text-styles="richTextStyles"
               :term-definition-depth="1"
               :terms="terms"
-              :text="termNote(term)"
+              :text="termDefinition(term)"
             />
           </div>
         </div>
