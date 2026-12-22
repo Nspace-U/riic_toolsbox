@@ -79,6 +79,12 @@
   padding-inline: 0;
 }
 
+.operator-skill-replaced-tag {
+  margin-inline: 8px 0;
+  border-radius: 0;
+  font-weight: normal;
+}
+
 .operator-skill-unlock {
   grid-column: 1;
   grid-row: 1 / 3;

@@ -383,6 +383,7 @@ onBeforeUnmount(() => {
                 :rich-text-styles="richTextStyles"
                 :skills="visibleSkills(operator)"
                 :terms="terms"
+                show-replaced-label
               />
             </div>
           </div>
@@ -419,6 +420,7 @@ onBeforeUnmount(() => {
           :rich-text-styles="richTextStyles"
           :skills="visibleSkills(operator)"
           :terms="terms"
+          show-replaced-label
         />
       </div>
     </div>

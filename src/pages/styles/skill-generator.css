@@ -39,6 +39,11 @@
   background: #f4f6f7;
 }
 
+:deep(.skill-card-list .operator-card),
+:deep(.skill-card-list .operator-skill-row--replaced) {
+  border-radius: 0;
+}
+
 :deep(.skill-generated-image) {
   display: block;
   width: 1160px;

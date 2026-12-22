@@ -32,6 +32,7 @@ const props = withDefaults(
     showTerms?: boolean;
     showTermDefinitions?: boolean;
     showSkillTermDefinitions?: boolean;
+    showReplacedLabel?: boolean;
     searchText?: string;
   }>(),
   {
@@ -43,6 +44,7 @@ const props = withDefaults(
     showTerms: true,
     showTermDefinitions: true,
     showSkillTermDefinitions: false,
+    showReplacedLabel: false,
     searchText: "",
   },
 );
@@ -182,6 +184,11 @@ const termGroups = computed<TermGroup[]>(() => {
             :query="searchText"
             :text="skill.name || '未命名技能'"
           />
+          <a-tag
+            v-if="showReplacedLabel && isReplaced(skill)"
+            class="operator-skill-replaced-tag"
+            >被替换</a-tag
+          >
         </h4>
         <RichTextDescription
           v-if="skill.description"
