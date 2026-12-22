@@ -180,10 +180,12 @@ const termGroups = computed<TermGroup[]>(() => {
           <span v-else>{{ skill.name.slice(0, 1) || "?" }}</span>
         </div>
         <h4>
-          <SearchHighlight
-            :query="searchText"
-            :text="skill.name || '未命名技能'"
-          />
+          <span>
+            <SearchHighlight
+              :query="searchText"
+              :text="skill.name || '未命名技能'"
+            />
+          </span>
           <a-tag
             v-if="showReplacedLabel && isReplaced(skill)"
             class="operator-skill-replaced-tag"

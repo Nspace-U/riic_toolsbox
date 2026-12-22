@@ -79,8 +79,19 @@
   padding-inline: 0;
 }
 
+.operator-skill-row h4:has(.operator-skill-replaced-tag) {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 8px;
+}
+
+.operator-skill-row h4 > span:first-child {
+  min-inline-size: 0;
+}
+
 .operator-skill-replaced-tag {
-  margin-inline: 8px 0;
+  margin-inline: 0;
   border-radius: 0;
   font-weight: normal;
 }
