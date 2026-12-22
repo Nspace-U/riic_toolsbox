@@ -13,7 +13,7 @@ export const OPERATOR_AVATAR_BRANCH = {
   background: "rgba(24, 31, 35, 0.9)",
   color: "#ffffff",
   fontFamily: '"Segoe UI", "Microsoft YaHei", sans-serif',
-  fontWeight: 700,
+  fontWeight: 400,
 } as const;
 
 interface OperatorAvatarBranchMetrics {
