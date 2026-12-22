@@ -109,7 +109,7 @@ try {
         /class="operator-skill-unlock"[^>]*>(.*?)<\/span>/gs,
       ),
     ].map(([, text]) => text.replace(/<[^>]*>/g, "").trim()),
-    ["-", "精英2", "30级"],
+    ["—", "精英2", "30级"],
   );
 
   const specialAvatar = createSSRApp({
