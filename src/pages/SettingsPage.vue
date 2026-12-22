@@ -30,6 +30,7 @@ import {
   getRiicEfficiencyCatalog,
   getRiicEfficiencyOperatorSkillFile,
 } from "@/adapters/riicEfficiencyData";
+import InterfaceAppearanceSettings from "@/components/InterfaceAppearanceSettings.vue";
 import OperatorAvatarDisplay from "@/components/OperatorAvatarDisplay.vue";
 import type { Operator } from "@/types/baseData";
 import type { TorappuItem } from "@/types/torappu";
@@ -735,6 +736,8 @@ watch(
         >通用设置</a-typography-title
       >
     </div>
+
+    <InterfaceAppearanceSettings />
 
     <a-card
       :bordered="false"

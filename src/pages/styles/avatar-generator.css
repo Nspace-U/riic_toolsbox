@@ -38,6 +38,7 @@
 }
 
 :deep(.avatar-preview-stage) {
+  --ui-radius-scale: 1;
   display: grid;
   place-items: center;
   min-height: 420px;

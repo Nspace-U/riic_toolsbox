@@ -144,7 +144,7 @@ function openSkillGenerator(): void {
   min-height: 230px;
   overflow: hidden;
   border: 1px solid #e0e8e5;
-  border-radius: 6px;
+  border-radius: calc(6px * var(--ui-radius-scale, 1));
   box-shadow: 0 8px 24px rgba(36, 52, 57, 0.04);
   cursor: pointer;
   transition:
@@ -174,7 +174,7 @@ function openSkillGenerator(): void {
   height: 48px;
   color: #2f605c;
   background: #dcebe8;
-  border-radius: 6px;
+  border-radius: calc(6px * var(--ui-radius-scale, 1));
   font-size: 22px;
 }
 

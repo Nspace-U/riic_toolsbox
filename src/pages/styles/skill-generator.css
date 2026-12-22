@@ -32,6 +32,7 @@
 }
 
 :deep(.skill-card-list) {
+  --ui-radius-scale: 1;
   display: grid;
   width: 1160px;
   gap: 16px;

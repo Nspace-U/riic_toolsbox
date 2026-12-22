@@ -7,6 +7,7 @@
 }
 
 .simulator-image-export-root {
+  --ui-radius-scale: 1;
   display: grid;
   box-sizing: border-box;
   width: 1920px;

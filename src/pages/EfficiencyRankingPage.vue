@@ -142,6 +142,7 @@ const rowNotes = ref(storedState.rowNotes);
 const activeFacility = ref<RoomKey>("power");
 const activeMeetingCategory = ref<"normal" | "independent" | "combo">("normal");
 const activeDormitoryCategory = ref<DormitoryCategory>("shared");
+const [layoutModal, LayoutModalHolder] = Modal.useModal();
 const layoutModalOpen = ref(false);
 const rowModalOpen = ref(false);
 const layoutDraftSchedule = ref<ScheduleDocument>();
@@ -528,7 +529,7 @@ function saveLayoutEditor(): void {
     applySharedLayout(schedule);
     return;
   }
-  Modal.confirm({
+  layoutModal.confirm({
     title: "布局会移除排班干员",
     content: h("div", [
       h("p", "以下行中有干员会因布局变更而被移除："),
@@ -939,6 +940,7 @@ onBeforeUnmount(() => {
 
 <template>
   <div class="efficiency-ranking-page">
+    <LayoutModalHolder />
     <a-card
       :bordered="false"
       class="basic-calculator-header efficiency-ranking-heading"

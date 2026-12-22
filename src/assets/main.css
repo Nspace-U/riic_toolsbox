@@ -53,6 +53,10 @@ a {
   min-height: 100vh;
 }
 
+.ant-message .ant-message-notice .ant-message-notice-content {
+  border-radius: calc(8px * var(--ui-radius-scale, 1));
+}
+
 .app-layout .app-sider {
   z-index: 10;
   background: #1d292d !important;
@@ -131,7 +135,7 @@ a {
   width: auto;
   margin-block: 4px;
   margin-inline: 12px;
-  border-radius: 5px;
+  border-radius: calc(5px * var(--ui-radius-scale, 1));
   color: #bcc7c6;
 }
 
@@ -147,7 +151,7 @@ a {
   margin-block: 4px;
   margin-inline: 12px;
   line-height: 40px;
-  border-radius: 5px;
+  border-radius: calc(5px * var(--ui-radius-scale, 1));
   color: #bcc7c6;
 }
 

@@ -13,6 +13,7 @@
     "lint:fix": "eslint . --fix",
     "format": "prettier . --write",
     "format:check": "prettier . --check",
+    "test:interface-radius": "node scripts/interface-radius-regression.mjs",
     "test:schedule-import": "npm run build:riic-efficiency && node scripts/schedule-import-regression.mjs",
     "test:schedule-list": "node scripts/schedule-list-regression.mjs",
     "test:simulator-tags": "node scripts/simulator-tags-regression.mjs",

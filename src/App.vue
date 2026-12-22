@@ -16,6 +16,7 @@ import type { Component } from "vue";
 import { RouterView, useRoute, useRouter } from "vue-router";
 
 import { useBaseData } from "./composables/useBaseData";
+import { useInterfaceRadiusProvider } from "./composables/useInterfaceRadius";
 
 interface NavigationItem {
   key: string;
@@ -79,6 +80,7 @@ const navigationItems: NavigationItem[] = [
 
 const route = useRoute();
 const router = useRouter();
+useInterfaceRadiusProvider();
 useBaseData();
 
 const siderCollapsed = ref(false);
