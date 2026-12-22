@@ -17,6 +17,7 @@ export interface OperatorAvatarRenderOptions {
   showRarity: boolean;
   showEliteLevel: boolean;
   showProfession: boolean;
+  showBranch?: boolean;
   showName: boolean;
   moodScattered: boolean;
   operatorOwned: boolean;
@@ -81,6 +82,7 @@ export async function generateOperatorAvatarBlob(
   return generateOperatorAvatar({
     imageUrl: sources.avatarUrl,
     operatorName: operator.name,
+    branch: options.showBranch ? operator.branch : undefined,
     professionIconUrl: sources.professionIconUrl,
     eliteIconUrl: sources.eliteIconUrl,
     rarityIconUrl: sources.rarityIconUrl,

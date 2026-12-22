@@ -44,6 +44,7 @@ try {
     name: "能天使",
     avatars: { elite0: "char_103_angel.png", elite1: "", elite2: "" },
     profession: "SNIPER",
+    branch: "速射手",
     rarity: 6,
   };
   const operatorAvatar = createSSRApp({
@@ -58,6 +59,58 @@ try {
   const operatorHtml = await renderToString(operatorAvatar);
   assert.match(operatorHtml, /operator-avatar-base/);
   assert.doesNotMatch(operatorHtml, /operator-avatar-special-label/);
+  assert.doesNotMatch(operatorHtml, /operator-avatar-branch/);
+
+  const branchAvatar = createSSRApp(OperatorAvatarDisplay, {
+    eliteLevel: 0,
+    operator,
+    plain: true,
+    showBranch: true,
+    showProfession: false,
+  });
+  branchAvatar.use(Antd);
+  const branchHtml = await renderToString(branchAvatar);
+  assert.match(branchHtml, /operator-avatar-branch/);
+  assert.match(branchHtml, /速射手/);
+  assert.doesNotMatch(branchHtml, /operator-avatar-badge--profession/);
+
+  const { default: OperatorSkillCard } = await vite.ssrLoadModule(
+    "/src/components/OperatorSkillCard.vue",
+  );
+  const affiliation = { key: "cc.g.angel", name: "能天使" };
+  const card = createSSRApp(OperatorSkillCard, {
+    operator: {
+      ...operator,
+      termReferences: [affiliation],
+      skills: ["精英0", "精英2", "30级"].map((unlockCondition, index) => ({
+        slot: String(index),
+        unlockCondition,
+        name: `技能${index}`,
+        facility: "贸易站",
+        replacement: index === 0 ? "被「技能1」替换" : "",
+        description: "订单获取效率提升",
+        termReferences: [affiliation],
+      })),
+    },
+    terms: { [affiliation.key]: { ...affiliation, definition: "成员描述" } },
+    richTextStyles: {},
+    showSkillTermDefinitions: true,
+  });
+  card.use(Antd);
+  const cardHtml = await renderToString(card);
+  assert.match(cardHtml, /operator-avatar-branch/);
+  assert.match(cardHtml, /operator-skill-row--replaced/);
+  assert.doesNotMatch(cardHtml, /ant-tag|被替换|贸易站|精英0|技能术语/);
+  assert.ok(!cardHtml.replace(/<[^>]*>/g, "").includes(operator.id));
+  assert.match(cardHtml, /所属术语/);
+  assert.deepEqual(
+    [
+      ...cardHtml.matchAll(
+        /class="operator-skill-unlock"[^>]*>(.*?)<\/span>/gs,
+      ),
+    ].map(([, text]) => text.replace(/<[^>]*>/g, "").trim()),
+    ["-", "精英2", "30级"],
+  );
 
   const specialAvatar = createSSRApp({
     render: () =>

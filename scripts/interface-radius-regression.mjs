@@ -76,15 +76,21 @@ try {
 
   await page.goto("/operator-skills");
   assert.equal(await radius(".operator-card"), "12px");
-  assert.equal(await radius(".operator-card .ant-tag"), "8px");
+  await page.getByRole("checkbox", { name: "展开已被替换的技能" }).check();
+  assert.equal(await radius(".operator-skill-row--replaced"), "8px");
   await page.goto("/toolbox/skill");
   assert.equal(await radius(".skill-generator-panel"), "12px");
+  await page.locator(".skill-preview-stage .operator-card").first().waitFor();
+  await page.getByPlaceholder("每行输入一名干员").fill("伊芙利特");
   for (const parent of [
     ".skill-preview-stage",
     ".skill-generator-render-source",
   ]) {
     assert.equal(await radius(`${parent} .operator-card`), "6px");
-    assert.equal(await radius(`${parent} .operator-card .ant-tag`), "4px");
+    assert.equal(
+      await radius(`${parent} .operator-skill-row--replaced`),
+      "4px",
+    );
   }
 
   await page.setViewportSize({ width: 360, height: 800 });

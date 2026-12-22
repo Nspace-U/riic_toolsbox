@@ -13,10 +13,11 @@ import type {
   SkillTermReference,
 } from "@/types/baseData";
 import { getOperatorTerms } from "@/utils/operatorSkill";
-import {
-  getOperatorAvatarFile,
-  getOperatorAvatarSourceUrl,
-} from "@/utils/operatorAvatar";
+
+interface TermGroup {
+  label: string;
+  terms: SkillTermReference[];
+}
 
 const props = withDefaults(
   defineProps<{
@@ -28,7 +29,6 @@ const props = withDefaults(
     richTextStyles: RichTextStyles;
     expanded?: boolean;
     showExpandButton?: boolean;
-    showOperatorId?: boolean;
     showTerms?: boolean;
     showTermDefinitions?: boolean;
     showSkillTermDefinitions?: boolean;
@@ -40,7 +40,6 @@ const props = withDefaults(
     operatorTerms: undefined,
     expanded: false,
     showExpandButton: false,
-    showOperatorId: true,
     showTerms: true,
     showTermDefinitions: true,
     showSkillTermDefinitions: false,
@@ -51,12 +50,6 @@ const props = withDefaults(
 const emit = defineEmits<{
   "toggle-expanded": [];
 }>();
-
-const OPERATOR_SKILL_CARD_AVATAR_SIZE = 112;
-
-const avatarColumnStyle = computed(() => ({
-  "--operator-card-avatar-size": `${OPERATOR_SKILL_CARD_AVATAR_SIZE}px`,
-}));
 
 function assetUrl(path: string): string {
   return `${import.meta.env.BASE_URL}${path}`;
@@ -69,17 +62,12 @@ function imageUrl(directory: string, fileName: string): string {
   return assetUrl(`${directory}/${encodedFileName}`);
 }
 
-function operatorAvatarUrl(operator: Operator): string | undefined {
-  const avatarFile = getOperatorAvatarFile(operator, 0);
-  return avatarFile ? getOperatorAvatarSourceUrl(avatarFile) : undefined;
-}
-
 function isReplaced(skill: OperatorSkill): boolean {
   return skill.replacement.includes("被「");
 }
 
-function rarityLabel(operator: Operator): string {
-  return operator.rarity > 0 ? `${operator.rarity}★` : "未知稀有度";
+function unlockLabel(condition: string): string {
+  return !condition || condition === "精英0" ? "-" : condition;
 }
 
 function skillKey(skill: OperatorSkill): string {
@@ -88,6 +76,10 @@ function skillKey(skill: OperatorSkill): string {
 
 function termDefinition(term: SkillTermReference): string | undefined {
   return props.terms[term.key]?.definition;
+}
+
+function termNote(term: SkillTermReference): string {
+  return termDefinition(term)?.replace(/^包含以下干员\r?\n/, "") ?? "";
 }
 
 const allSkills = computed(() => props.skills ?? props.operator.skills);
@@ -108,102 +100,64 @@ function isSkillVisible(skill: OperatorSkill): boolean {
 
 const displayedSkills = computed(() => allSkills.value.filter(isSkillVisible));
 
-const shownTermDefinitions = computed<SkillTermReference[]>(() => {
-  if (!props.showTermDefinitions) {
-    return [];
-  }
-
-  const references: SkillTermReference[] = [];
+const termGroups = computed<TermGroup[]>(() => {
+  const groups: TermGroup[] = [];
   const seenKeys = new Set<string>();
   const seenNames = new Set<string>();
-  function addReference(term: SkillTermReference): void {
-    if (
-      seenKeys.has(term.key) ||
-      seenNames.has(term.name) ||
-      !termDefinition(term)
-    ) {
-      return;
+  function addGroup(
+    label: string,
+    references: SkillTermReference[],
+    includeWithoutDefinition: boolean,
+  ) {
+    const terms = references.filter((term) => {
+      if (
+        seenKeys.has(term.key) ||
+        seenNames.has(term.name) ||
+        (!includeWithoutDefinition && !termDefinition(term))
+      ) {
+        return false;
+      }
+      seenKeys.add(term.key);
+      seenNames.add(term.name);
+      return true;
+    });
+    if (terms.length) {
+      groups.push({ label, terms });
     }
-    seenKeys.add(term.key);
-    seenNames.add(term.name);
-    references.push(term);
   }
 
-  termsForOperator.value.forEach(addReference);
-  if (props.showSkillTermDefinitions) {
-    displayedSkills.value.forEach((skill) => {
-      skill.termReferences.forEach(addReference);
-    });
+  if (props.showTerms || props.showTermDefinitions) {
+    addGroup(
+      props.showTerms ? "所属术语" : "术语注释",
+      termsForOperator.value,
+      props.showTerms,
+    );
   }
-  return references;
+  if (props.showTermDefinitions && props.showSkillTermDefinitions) {
+    addGroup(
+      "技能术语",
+      displayedSkills.value.flatMap((skill) => skill.termReferences),
+      false,
+    );
+  }
+  return groups;
 });
 </script>
 
 <template>
-  <a-card :bordered="false" class="operator-card" :style="avatarColumnStyle">
-    <div class="operator-avatar-column">
-      <OperatorAvatarDisplay
-        v-if="operatorAvatarUrl(operator)"
-        :elite-level="0"
-        :mood-scattered="false"
-        :operator="operator"
-        :plain="true"
-        :proportional-layout="true"
-        :show-elite-level="false"
-        :show-name="false"
-        :show-profession="false"
-        :show-rarity="false"
-        :size="OPERATOR_SKILL_CARD_AVATAR_SIZE"
-      />
-      <div v-else class="operator-avatar-placeholder">暂无</div>
-    </div>
-
-    <div class="operator-profile-copy">
-      <h3><SearchHighlight :query="searchText" :text="operator.name" /></h3>
-      <span v-if="showOperatorId" class="operator-id"
-        ><SearchHighlight :query="searchText" :text="operator.id"
-      /></span>
-      <div class="operator-tags">
-        <a-tag color="gold"
-          ><SearchHighlight :query="searchText" :text="rarityLabel(operator)"
-        /></a-tag>
-        <a-tag color="blue"
-          ><SearchHighlight
-            :query="searchText"
-            :text="operator.profession || '未知职业'"
-        /></a-tag>
-        <a-tag v-if="operator.branch"
-          ><SearchHighlight :query="searchText" :text="operator.branch"
-        /></a-tag>
-      </div>
-      <div v-if="showTerms && termsForOperator.length" class="operator-terms">
-        <span class="operator-terms-label">所属术语</span>
-        <span class="operator-terms-list">
-          <a-tooltip
-            v-for="term in termsForOperator"
-            :key="term.key"
-            :align="{ offset: [0, 0] }"
-            overlay-class-name="term-tooltip"
-            placement="topLeft"
-          >
-            <template #title>
-              <div class="term-tooltip-title">术语：{{ term.name }}</div>
-              <div v-if="termDefinition(term)" class="term-tooltip-definition">
-                <RichTextDescription
-                  :rich-text-styles="richTextStyles"
-                  :term-definition-depth="1"
-                  :terms="terms"
-                  :text="termDefinition(term) ?? ''"
-                />
-              </div>
-            </template>
-            <span class="term-text"
-              ><SearchHighlight :query="searchText" :text="term.name"
-            /></span>
-          </a-tooltip>
-        </span>
-      </div>
-    </div>
+  <a-card :bordered="false" class="operator-card">
+    <OperatorAvatarDisplay
+      :elite-level="0"
+      :highlight-query="searchText"
+      :operator="operator"
+      :show-elite-level="false"
+      :size="112"
+      class="operator-avatar-column"
+      plain
+      proportional-layout
+      show-branch
+      show-name
+    />
 
     <div class="operator-skills-list">
       <article
@@ -212,6 +166,12 @@ const shownTermDefinitions = computed<SkillTermReference[]>(() => {
         :class="{ 'operator-skill-row--replaced': isReplaced(skill) }"
         class="operator-skill-row"
       >
+        <span class="operator-skill-unlock">
+          <SearchHighlight
+            :query="searchText"
+            :text="unlockLabel(skill.unlockCondition)"
+          />
+        </span>
         <div class="skill-icon">
           <img
             v-if="skill.iconFile"
@@ -221,32 +181,19 @@ const shownTermDefinitions = computed<SkillTermReference[]>(() => {
           />
           <span v-else>{{ skill.name.slice(0, 1) || "?" }}</span>
         </div>
-        <div class="operator-skill-copy">
-          <h4>
-            <SearchHighlight
-              :query="searchText"
-              :text="skill.name || '未命名技能'"
-            />
-          </h4>
-          <div class="operator-skill-meta">
-            <a-tag color="cyan"
-              ><SearchHighlight
-                :query="searchText"
-                :text="skill.unlockCondition || '未注明解锁条件'"
-            /></a-tag>
-            <a-tag v-if="skill.facility" color="green"
-              ><SearchHighlight :query="searchText" :text="skill.facility"
-            /></a-tag>
-            <a-tag v-if="isReplaced(skill)">被替换</a-tag>
-          </div>
-          <RichTextDescription
-            v-if="skill.description"
-            :highlight-query="searchText"
-            :rich-text-styles="richTextStyles"
-            :terms="terms"
-            :text="skill.description"
+        <h4>
+          <SearchHighlight
+            :query="searchText"
+            :text="skill.name || '未命名技能'"
           />
-        </div>
+        </h4>
+        <RichTextDescription
+          v-if="skill.description"
+          :highlight-query="searchText"
+          :rich-text-styles="richTextStyles"
+          :terms="terms"
+          :text="skill.description"
+        />
       </article>
       <a-button
         v-if="
@@ -267,19 +214,51 @@ const shownTermDefinitions = computed<SkillTermReference[]>(() => {
       </a-button>
     </div>
 
-    <div v-if="shownTermDefinitions.length" class="operator-term-definitions">
+    <div v-if="termGroups.length" class="operator-term-definitions">
       <div
-        v-for="term in shownTermDefinitions"
-        :key="`${term.key}-definition`"
-        class="operator-term-definition"
+        v-for="group in termGroups"
+        :key="group.label"
+        class="operator-term-group"
       >
-        <span class="operator-term-definition-name">{{ term.name }}：</span>
-        <RichTextDescription
-          :rich-text-styles="richTextStyles"
-          :term-definition-depth="1"
-          :terms="terms"
-          :text="termDefinition(term) ?? ''"
-        />
+        <span class="operator-term-label">{{ group.label }}</span>
+        <div class="operator-term-list">
+          <div
+            v-for="term in group.terms"
+            :key="term.key"
+            class="operator-term-definition"
+          >
+            <a-tooltip
+              :align="{ offset: [0, 0] }"
+              overlay-class-name="term-tooltip"
+              placement="topLeft"
+            >
+              <template #title>
+                <div class="term-tooltip-title">术语：{{ term.name }}</div>
+                <div
+                  v-if="termDefinition(term)"
+                  class="term-tooltip-definition"
+                >
+                  <RichTextDescription
+                    :rich-text-styles="richTextStyles"
+                    :term-definition-depth="1"
+                    :terms="terms"
+                    :text="termDefinition(term) ?? ''"
+                  />
+                </div>
+              </template>
+              <span class="term-text"
+                ><SearchHighlight :query="searchText" :text="term.name"
+              /></span>
+            </a-tooltip>
+            <RichTextDescription
+              v-if="showTermDefinitions && termDefinition(term)"
+              :rich-text-styles="richTextStyles"
+              :term-definition-depth="1"
+              :terms="terms"
+              :text="termNote(term)"
+            />
+          </div>
+        </div>
       </div>
     </div>
   </a-card>

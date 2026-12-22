@@ -16,7 +16,6 @@ const { operators, richTextStyles, terms, loading, ready, reload } =
   useBaseData();
 const operatorNames = ref("");
 const displayMode = ref<"combined" | "layered">("layered");
-const showOperatorId = ref(false);
 const showTerms = ref(true);
 const showTermDefinitions = ref(true);
 const showSkillTermDefinitions = ref(true);
@@ -243,7 +242,6 @@ watch(
     operators,
     terms,
     operatorNames,
-    showOperatorId,
     showTerms,
     showTermDefinitions,
     showSkillTermDefinitions,
@@ -316,9 +314,6 @@ onBeforeUnmount(() => {
               </div>
               <a-form-item label="技能信息">
                 <div class="skill-generator-checkboxes">
-                  <a-checkbox v-model:checked="showOperatorId"
-                    >显示干员 ID</a-checkbox
-                  >
                   <a-checkbox v-model:checked="showTerms"
                     >显示所属术语</a-checkbox
                   >
@@ -382,7 +377,6 @@ onBeforeUnmount(() => {
             <div v-for="(operator, index) in selectedOperators" :key="index">
               <OperatorSkillCard
                 :operator="operator"
-                :show-operator-id="showOperatorId"
                 :show-skill-term-definitions="showSkillTermDefinitions"
                 :show-term-definitions="showTermDefinitions"
                 :show-terms="showTerms"
@@ -419,7 +413,6 @@ onBeforeUnmount(() => {
       <div v-for="(operator, index) in selectedOperators" :key="index">
         <OperatorSkillCard
           :operator="operator"
-          :show-operator-id="showOperatorId"
           :show-skill-term-definitions="showSkillTermDefinitions"
           :show-term-definitions="showTermDefinitions"
           :show-terms="showTerms"

@@ -93,6 +93,20 @@
   inset-inline-start: 0;
 }
 
+.operator-avatar-branch {
+  position: absolute;
+  z-index: 2;
+  inset-block-start: 0;
+  white-space: nowrap;
+  text-align: center;
+}
+
+.operator-avatar-branch :deep(.search-highlight),
+.operator-avatar-display-name :deep(.search-highlight) {
+  padding-inline: 0;
+  color: #253238;
+}
+
 .operator-avatar-frame--plain .operator-avatar-badge--elite {
   inset-block-end: 0;
   inset-inline-start: 0;

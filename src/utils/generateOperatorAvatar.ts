@@ -1,9 +1,11 @@
 import {
+  getOperatorAvatarBranchMetrics,
   getOperatorAvatarNameMaxTextWidth,
   getOperatorAvatarProportionalNameMetrics,
   getOperatorAvatarScale,
   getScaledOperatorAvatarLength,
   normalizeOperatorAvatarOutputWidth,
+  OPERATOR_AVATAR_BRANCH,
   OPERATOR_AVATAR_LAYOUT,
   type OperatorAvatarNameMetrics,
 } from "@/utils/operatorAvatarLayout";
@@ -12,6 +14,7 @@ import { getOperatorAvatarOverlay } from "@/utils/operatorAvatarOverlay";
 export interface OperatorAvatarGenerationOptions {
   imageUrl: string;
   operatorName: string;
+  branch?: string;
   professionIconUrl?: string;
   eliteIconUrl?: string;
   rarityIconUrl?: string;
@@ -118,6 +121,40 @@ function drawMetadata(
   }
 }
 
+function avatarTextBaseline(
+  context: CanvasRenderingContext2D,
+  height: number,
+): number {
+  const { fontBoundingBoxAscent, fontBoundingBoxDescent } =
+    context.measureText("Mg");
+  return Number.isFinite(fontBoundingBoxAscent) &&
+    Number.isFinite(fontBoundingBoxDescent)
+    ? (height + fontBoundingBoxAscent - fontBoundingBoxDescent) / 2
+    : height / 2;
+}
+
+function drawOperatorAvatarBranch(
+  context: CanvasRenderingContext2D,
+  width: number,
+  branch: string,
+  hasProfession: boolean,
+) {
+  const metrics = getOperatorAvatarBranchMetrics(width, branch, hasProfession);
+  const { background, color, fontWeight, fontFamily } = OPERATOR_AVATAR_BRANCH;
+  context.fillStyle = background;
+  context.fillRect(metrics.start, 0, metrics.width, metrics.height);
+  context.font = `${fontWeight} ${metrics.fontSize}px ${fontFamily}`;
+  context.fillStyle = color;
+  context.textAlign = "center";
+  context.textBaseline = "alphabetic";
+  context.fillText(
+    branch,
+    metrics.start + metrics.width / 2,
+    avatarTextBaseline(context, metrics.height),
+    metrics.width,
+  );
+}
+
 export function drawOperatorAvatarName(
   context: CanvasRenderingContext2D,
   operatorName: string,
@@ -127,18 +164,15 @@ export function drawOperatorAvatarName(
   maxTextWidth: number,
 ): void {
   context.font = `600 ${metrics.fontSize}px "Segoe UI", sans-serif`;
-
-  const fontMetrics = context.measureText("Mg");
-  const fontAscent = fontMetrics.fontBoundingBoxAscent;
-  const fontDescent = fontMetrics.fontBoundingBoxDescent;
-  const baseline =
-    Number.isFinite(fontAscent) && Number.isFinite(fontDescent)
-      ? (metrics.height - fontAscent - fontDescent) / 2 + fontAscent
-      : metrics.height / 2;
   context.fillStyle = "#000000";
   context.textAlign = "center";
   context.textBaseline = "alphabetic";
-  context.fillText(operatorName, width / 2, nameTop + baseline, maxTextWidth);
+  context.fillText(
+    operatorName,
+    width / 2,
+    nameTop + avatarTextBaseline(context, metrics.height),
+    maxTextWidth,
+  );
 }
 
 function canvasToBlob(canvas: HTMLCanvasElement): Promise<Blob> {
@@ -226,6 +260,15 @@ export async function generateOperatorAvatar(
   output.context.imageSmoothingEnabled = true;
   output.context.imageSmoothingQuality = "high";
   output.context.drawImage(source.canvas, 0, 0, outputWidth, bodyHeight);
+
+  if (options.branch) {
+    drawOperatorAvatarBranch(
+      output.context,
+      outputWidth,
+      options.branch,
+      options.showProfession && Boolean(overlayImages.profession),
+    );
+  }
 
   if (nameMetrics) {
     drawOperatorAvatarName(

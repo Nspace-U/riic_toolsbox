@@ -9,6 +9,40 @@ export const OPERATOR_AVATAR_LAYOUT = {
 
 export const OPERATOR_AVATAR_SOURCE_WIDTH = 180;
 
+export const OPERATOR_AVATAR_BRANCH = {
+  background: "rgba(24, 31, 35, 0.9)",
+  color: "#ffffff",
+  fontFamily: '"Segoe UI", "Microsoft YaHei", sans-serif',
+  fontWeight: 700,
+} as const;
+
+interface OperatorAvatarBranchMetrics {
+  start: number;
+  width: number;
+  height: number;
+  fontSize: number;
+}
+
+export function getOperatorAvatarBranchMetrics(
+  width: number,
+  branch: string,
+  hasProfession: boolean,
+): OperatorAvatarBranchMetrics {
+  const height = width * OPERATOR_AVATAR_LAYOUT.professionSizeRatio;
+  const start = hasProfession ? height : 0;
+  const padding = width * 0.025;
+  const fontSize = Math.min(
+    Math.round(width * 0.145),
+    (width - start - padding * 2) / Math.max(1, branch.length),
+  );
+  return {
+    start,
+    width: branch.length * fontSize + padding * 2,
+    height,
+    fontSize,
+  };
+}
+
 export interface OperatorAvatarNameMetrics {
   height: number;
   fontSize: number;

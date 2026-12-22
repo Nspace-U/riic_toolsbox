@@ -43,6 +43,7 @@ const avatarDisplayMode = ref<"combined" | "layered">("layered");
 const showRarity = ref(true);
 const showEliteLevel = ref(true);
 const showProfession = ref(true);
+const showBranch = ref(false);
 const showName = ref(false);
 const moodScattered = ref(false);
 const operatorOwned = ref(true);
@@ -174,6 +175,7 @@ function avatarGenerationOptions(): Parameters<
     showRarity: showRarity.value,
     showEliteLevel: showEliteLevel.value,
     showProfession: showProfession.value,
+    showBranch: showBranch.value,
     showName: showName.value,
     moodScattered: moodScattered.value,
     operatorOwned: operatorOwned.value,
@@ -321,6 +323,7 @@ watch(
     showRarity,
     showEliteLevel,
     showProfession,
+    showBranch,
     showName,
     moodScattered,
     operatorOwned,
@@ -454,6 +457,7 @@ onBeforeUnmount(() => {
                 >显示精英化等级</a-checkbox
               >
               <a-checkbox v-model:checked="showProfession">显示职业</a-checkbox>
+              <a-checkbox v-model:checked="showBranch">显示干员分支</a-checkbox>
               <a-checkbox v-model:checked="showName">显示干员名称</a-checkbox>
               <a-checkbox v-model:checked="moodScattered">心情涣散</a-checkbox>
             </div>
@@ -505,6 +509,7 @@ onBeforeUnmount(() => {
               :operator-owned="operatorOwned"
               :operator-training-upgraded="operatorTrainingUpgraded"
               :operator="selectedOperator"
+              :show-branch="showBranch"
               :show-elite-level="showEliteLevel"
               :show-name="showName"
               :show-profession="showProfession"

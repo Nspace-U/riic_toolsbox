@@ -1,10 +1,12 @@
 <script setup lang="ts">
 import { computed, nextTick, onMounted, ref, watch } from "vue";
 
+import SearchHighlight from "@/components/SearchHighlight.vue";
 import type { EliteLevel, Operator } from "@/types/baseData";
 import { getOperatorAvatarLayerSources } from "@/utils/operatorAvatar";
 import { getOperatorAvatarOverlay } from "@/utils/operatorAvatarOverlay";
 import {
+  getOperatorAvatarBranchMetrics,
   getOperatorAvatarNameFontSize,
   getOperatorAvatarNameFontSizeForWidth,
   getOperatorAvatarNameHeight,
@@ -13,6 +15,7 @@ import {
   getOperatorAvatarProportionalNameMetrics,
   getOperatorAvatarScale,
   getOperatorAvatarSkippedLabelFontSize,
+  OPERATOR_AVATAR_BRANCH,
   OPERATOR_AVATAR_LAYOUT,
   OPERATOR_AVATAR_SOURCE_WIDTH,
 } from "@/utils/operatorAvatarLayout";
@@ -25,7 +28,9 @@ const props = withDefaults(
     showRarity?: boolean;
     showEliteLevel?: boolean;
     showProfession?: boolean;
+    showBranch?: boolean;
     showName?: boolean;
+    highlightQuery?: string;
     size?: number;
     moodScattered?: boolean;
     moodRemaining?: number;
@@ -43,7 +48,9 @@ const props = withDefaults(
     showRarity: true,
     showEliteLevel: true,
     showProfession: true,
+    showBranch: false,
     showName: false,
+    highlightQuery: "",
     size: 96,
     moodScattered: false,
     moodRemaining: undefined,
@@ -94,6 +101,21 @@ const sourceWidth = computed(
 const avatarScale = computed(() =>
   getOperatorAvatarScale(sourceWidth.value, props.size),
 );
+
+const branchStyle = computed(() => {
+  const metrics = getOperatorAvatarBranchMetrics(
+    props.size,
+    props.operator?.branch ?? "",
+    props.showProfession && Boolean(sources.value.professionIconUrl),
+  );
+  return {
+    ...OPERATOR_AVATAR_BRANCH,
+    insetInlineStart: `${metrics.start}px`,
+    width: `${metrics.width}px`,
+    lineHeight: `${metrics.height}px`,
+    fontSize: `${metrics.fontSize}px`,
+  };
+});
 
 const nameHeight = computed(() => {
   if (!props.plain || !props.showName) {
@@ -324,6 +346,13 @@ onMounted(updateNameFontSize);
         :src="sources.professionIconUrl"
         :style="badgeStyle('profession')"
       />
+      <span
+        v-if="showBranch && operator?.branch"
+        :style="branchStyle"
+        class="operator-avatar-branch"
+      >
+        <SearchHighlight :query="highlightQuery" :text="operator.branch" />
+      </span>
       <img
         v-if="showEliteLevel && sources.eliteIconUrl"
         :alt="`精英${eliteLevel}`"
@@ -369,7 +398,12 @@ onMounted(updateNameFontSize);
       :style="nameStyle"
       class="operator-avatar-display-name"
     >
-      {{ renderedName }}
+      <SearchHighlight
+        v-if="highlightQuery"
+        :query="highlightQuery"
+        :text="renderedName"
+      />
+      <template v-else>{{ renderedName }}</template>
     </span>
     <span
       v-if="plain"

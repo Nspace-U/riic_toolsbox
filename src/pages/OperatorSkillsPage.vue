@@ -61,7 +61,6 @@ const { facilityColors } = useFacilityColors();
 const searchText = ref("");
 const selectedFacilities = ref<string[]>([]);
 const showReplaced = ref(false);
-const showOperatorId = ref(false);
 const showTerms = ref(true);
 const showTermDefinitions = ref(true);
 const showSkillTermDefinitions = ref(true);
@@ -415,7 +414,6 @@ onBeforeUnmount(() => {
         <a-checkbox v-model:checked="showReplaced"
           >展开已被替换的技能</a-checkbox
         >
-        <a-checkbox v-model:checked="showOperatorId">显示干员 ID</a-checkbox>
         <a-checkbox v-model:checked="showTerms">显示所属术语</a-checkbox>
         <a-checkbox v-model:checked="showTermDefinitions"
           >显示术语描述</a-checkbox
@@ -445,7 +443,6 @@ onBeforeUnmount(() => {
           v-memo="[
             row,
             isExpanded(row.operator),
-            showOperatorId,
             showTerms,
             showTermDefinitions,
             showSkillTermDefinitions,
@@ -453,7 +450,6 @@ onBeforeUnmount(() => {
           ]"
           :operator="row.operator"
           :operator-terms="row.terms"
-          :show-operator-id="showOperatorId"
           :show-skill-term-definitions="showSkillTermDefinitions"
           :show-term-definitions="showTermDefinitions"
           :show-terms="showTerms"
