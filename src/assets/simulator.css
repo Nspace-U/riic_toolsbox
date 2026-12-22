@@ -4,9 +4,7 @@
   padding-block-end: 40px;
 }
 
-:deep(.simulator-facility-grid .simulator-facility-column),
-:deep(.simulator-queue-info-main),
-:deep(.simulator-daily-output .simulator-daily-output-grid) {
+:deep(.simulator-facility-grid .simulator-facility-column) {
   --ui-radius-scale: 1;
 }
 
@@ -331,7 +329,7 @@
   color: #526164;
   background: #f1f5f4;
   border: 1px solid #e0e8e5;
-  border-radius: 4px;
+  border-radius: calc(4px * var(--ui-radius-scale, 1));
   font-size: 12px;
 }
 
@@ -879,6 +877,10 @@
   padding: 10px;
   background: #f8fbfa;
   border: 1px solid #e0e8e5;
+  border-radius: 0;
+}
+
+:deep(.simulator-drone-output-grid .simulator-daily-output-item) {
   border-radius: calc(5px * var(--ui-radius-scale, 1));
 }
 

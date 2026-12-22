@@ -45,6 +45,35 @@ try {
   assert.equal(await radius(".ant-select-selector"), "12px");
   assert.equal(await radius(".ant-radio-button-wrapper"), "12px 0px 0px 12px");
 
+  await page.goto("/simulator");
+  await page.getByRole("button", { name: "新建排班表" }).first().click();
+  const queueFields = [
+    ".simulator-queue-entry-title",
+    ".simulator-queue-duration",
+    ".simulator-queue-description",
+  ];
+  await page.locator("input.simulator-queue-description").fill("测试描述");
+  for (const selector of queueFields) {
+    assert.equal(await radius(selector), "8px");
+  }
+  await page.getByRole("checkbox", { name: "编辑队列" }).uncheck();
+  for (const selector of queueFields) {
+    assert.equal(
+      await radius(`.simulator-queue-info-readonly ${selector}`),
+      "8px",
+    );
+  }
+  await page.getByRole("checkbox", { name: "编辑队列" }).check();
+  await page.getByRole("checkbox", { name: "定时换班" }).check();
+  assert.deepEqual(
+    await page
+      .locator(".simulator-queue-period-input")
+      .evaluateAll((inputs) =>
+        inputs.map((input) => getComputedStyle(input).borderRadius),
+      ),
+    ["8px", "8px"],
+  );
+
   await page.goto("/operator-skills");
   assert.equal(await radius(".operator-card"), "12px");
   assert.equal(await radius(".operator-card .ant-tag"), "8px");

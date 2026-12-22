@@ -21,7 +21,19 @@ try {
   const page = await browser.newPage({
     viewport: { width: 1440, height: 900 },
   });
+
+  async function assertSquareOutputCards(container) {
+    await container.locator(".simulator-daily-output-total").first().waitFor();
+    const radii = await container
+      .locator(".simulator-daily-output-item")
+      .evaluateAll((cards) =>
+        cards.map((card) => getComputedStyle(card).borderRadius),
+      );
+    assert.deepEqual([...new Set(radii)], ["0px"]);
+  }
+
   await page.addInitScript(() => {
+    localStorage.setItem("riic-tools:interface-radius:v1", "200");
     const base = {
       title: "测试排班",
       layout: [{ type: "control", level: 5 }],
@@ -134,6 +146,7 @@ try {
       .locator(".simulator-daily-output-card-copy")
       .count()) >= 2,
   );
+  await assertSquareOutputCards(referenceCards);
   await page.getByRole("checkbox", { name: "显示剩余心情" }).check();
   await page.waitForFunction(
     () =>
@@ -148,6 +161,9 @@ try {
   );
   await page.getByText("排班模拟器", { exact: true }).first().click();
   await page.waitForURL("**/simulator");
+  await assertSquareOutputCards(
+    page.locator(".simulator-editor .simulator-daily-output"),
+  );
   await page
     .locator(
       ".simulator-editor .simulator-daily-output-grid .simulator-daily-output-item:not(.simulator-daily-output-total)",
@@ -176,6 +192,7 @@ try {
   await page.getByText("导出预览", { exact: true }).click();
   const modal = page.getByRole("dialog", { name: "排班表图片预览" });
   await modal.locator(".operator-avatar-special-label").waitFor();
+  await assertSquareOutputCards(modal);
   assert.equal(
     await modal.getByRole("checkbox", { name: "映射特殊干员" }).isChecked(),
     false,
