@@ -15,6 +15,65 @@
   gap: 12px;
 }
 
+:deep(.skill-style-collapse) {
+  margin-block-start: 16px;
+}
+
+:deep(.skill-style-groups) {
+  display: grid;
+  gap: 16px;
+}
+
+:deep(.skill-style-group) {
+  min-inline-size: 0;
+  margin: 0;
+  padding: 12px;
+  border: 1px solid #e3e8e7;
+}
+
+:deep(.skill-style-group legend) {
+  float: none;
+  width: auto;
+  margin: 0;
+  padding-inline: 4px;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+:deep(.skill-style-fields) {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  gap: 12px;
+}
+
+:deep(.skill-style-fields label) {
+  display: grid;
+  align-content: start;
+  gap: 4px;
+  min-inline-size: 0;
+  flex: 1;
+}
+
+:deep(.skill-style-control) {
+  display: flex;
+  align-items: end;
+}
+
+:deep(.skill-style-fields .ant-input-number),
+:deep(.skill-style-fields .ant-select) {
+  width: 100%;
+}
+
+:deep(.skill-style-fields input[type="color"]) {
+  width: 100%;
+  height: 32px;
+  padding: 2px;
+  border: 1px solid #d9d9d9;
+  border-radius: 6px;
+  background: #fff;
+  cursor: pointer;
+}
+
 :deep(.skill-display-mode),
 :deep(.skill-generator-warning) {
   margin-block-start: 16px;
@@ -35,8 +94,52 @@
   --ui-radius-scale: 1;
   display: grid;
   width: 1160px;
-  gap: 16px;
+  gap: var(--card-gap, 16px);
   background: #f4f6f7;
+}
+
+:deep(.skill-card-list .operator-skills-list) {
+  gap: var(--skill-gap, 8px);
+}
+
+:deep(.skill-card-list .operator-skill-unlock) {
+  color: var(--unlock-color);
+  font-size: var(--unlock-size);
+  font-weight: var(--unlock-weight);
+  line-height: var(--unlock-line-height);
+  letter-spacing: var(--unlock-letter-spacing);
+}
+
+:deep(.skill-card-list .operator-skill-row h4) {
+  color: var(--title-color);
+  font-size: var(--title-size);
+  font-weight: var(--title-weight);
+  line-height: var(--title-line-height);
+  letter-spacing: var(--title-letter-spacing);
+}
+
+:deep(.skill-card-list .operator-skill-replaced-tag) {
+  font-size: 16px;
+}
+
+:deep(.skill-card-list .operator-skill-row .rich-description) {
+  color: var(--description-color);
+  font-size: var(--description-size);
+  font-weight: var(--description-weight);
+  line-height: var(--description-line-height);
+  letter-spacing: var(--description-letter-spacing);
+}
+
+:deep(.skill-card-list .operator-term-definitions) {
+  color: var(--annotation-color);
+  font-size: var(--annotation-size);
+  font-weight: var(--annotation-weight);
+  line-height: var(--annotation-line-height);
+  letter-spacing: var(--annotation-letter-spacing);
+}
+
+:deep(.skill-card-list .operator-term-label) {
+  color: var(--annotation-label-color);
 }
 
 :deep(.skill-card-list .operator-card),

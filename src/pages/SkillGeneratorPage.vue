@@ -29,6 +29,115 @@ const copyError = ref("");
 const copySuccess = ref(false);
 const skillCardSource = ref<HTMLDivElement>();
 
+interface TextStyleSettings {
+  size: number;
+  weight: number;
+  lineHeight: number;
+  letterSpacing: number;
+  color: string;
+}
+
+interface ImageSettings {
+  unlock: TextStyleSettings;
+  title: TextStyleSettings;
+  description: TextStyleSettings;
+  annotation: TextStyleSettings;
+  skillGap: number;
+  cardGap: number;
+}
+
+type TextStyleGroup = "unlock" | "title" | "description" | "annotation";
+
+function defaultImageSettings(): ImageSettings {
+  return {
+    unlock: {
+      size: 19,
+      weight: 400,
+      lineHeight: 1.4,
+      letterSpacing: 0,
+      color: "#000000",
+    },
+    title: {
+      size: 19,
+      weight: 650,
+      lineHeight: 1.4,
+      letterSpacing: 0,
+      color: "#000000",
+    },
+    description: {
+      size: 19,
+      weight: 400,
+      lineHeight: 1.4,
+      letterSpacing: 0,
+      color: "#000000",
+    },
+    annotation: {
+      size: 16,
+      weight: 400,
+      lineHeight: 1.4,
+      letterSpacing: 0,
+      color: "#526468",
+    },
+    skillGap: 8,
+    cardGap: 16,
+  };
+}
+
+const imageSettings = ref(defaultImageSettings());
+const textStyleGroups: {
+  key: TextStyleGroup;
+  label: string;
+}[] = [
+  { key: "unlock", label: "技能解锁条件" },
+  { key: "title", label: "技能名称" },
+  { key: "description", label: "技能描述" },
+  { key: "annotation", label: "下方术语注释" },
+];
+const fontWeightOptions = [400, 500, 600, 650, 700, 800, 900].map((value) => ({
+  label: String(value),
+  value,
+}));
+
+const imageStyle = computed(() => {
+  const defaults = defaultImageSettings();
+  const variables: Record<string, string> = {
+    "--skill-gap": `${imageSettings.value.skillGap ?? defaults.skillGap}px`,
+    "--card-gap": `${imageSettings.value.cardGap ?? defaults.cardGap}px`,
+  };
+  for (const { key } of textStyleGroups) {
+    const style: TextStyleSettings = imageSettings.value[key];
+    const fallback = defaults[key];
+    variables[`--${key}-size`] = `${style.size ?? fallback.size}px`;
+    variables[`--${key}-weight`] = String(style.weight ?? fallback.weight);
+    variables[`--${key}-line-height`] = String(
+      style.lineHeight ?? fallback.lineHeight,
+    );
+    variables[`--${key}-letter-spacing`] =
+      `${style.letterSpacing ?? fallback.letterSpacing}px`;
+    variables[`--${key}-color`] = style.color || fallback.color;
+  }
+  variables["--annotation-label-color"] =
+    imageSettings.value.annotation.color === defaults.annotation.color
+      ? "#65787a"
+      : variables["--annotation-color"]!;
+  return variables;
+});
+
+function resetImageSettings() {
+  imageSettings.value = defaultImageSettings();
+}
+
+function resetTextStyleSetting<K extends keyof TextStyleSettings>(
+  group: TextStyleGroup,
+  setting: K,
+) {
+  imageSettings.value[group][setting] = defaultImageSettings()[group][setting];
+}
+
+function resetSpacingSetting(setting: "skillGap" | "cardGap") {
+  imageSettings.value[setting] = defaultImageSettings()[setting];
+}
+
 const enteredNames = computed(() =>
   operatorNames.value
     .split(/\r?\n/)
@@ -246,6 +355,7 @@ watch(
     showTermDefinitions,
     showSkillTermDefinitions,
     showReplaced,
+    imageStyle,
   ],
   () => {
     const requestId = ++generationRequestId;
@@ -329,6 +439,142 @@ onBeforeUnmount(() => {
                 </div>
               </a-form-item>
             </div>
+            <a-collapse class="skill-style-collapse">
+              <a-collapse-panel key="image-style" header="图片样式控制面板">
+                <div class="skill-style-groups">
+                  <fieldset
+                    v-for="group in textStyleGroups"
+                    :key="group.key"
+                    class="skill-style-group"
+                  >
+                    <legend>{{ group.label }}</legend>
+                    <div class="skill-style-fields">
+                      <div class="skill-style-control">
+                        <label
+                          >字号 (px)<a-input-number
+                            v-model:value="imageSettings[group.key].size"
+                            :min="8"
+                            :max="60"
+                        /></label>
+                        <a-button
+                          :aria-label="`恢复${group.label}字号默认值`"
+                          title="恢复默认值"
+                          type="text"
+                          @click="resetTextStyleSetting(group.key, 'size')"
+                          ><template #icon><ReloadOutlined /></template
+                        ></a-button>
+                      </div>
+                      <div class="skill-style-control">
+                        <label
+                          >粗细<a-select
+                            v-model:value="imageSettings[group.key].weight"
+                            :options="fontWeightOptions"
+                        /></label>
+                        <a-button
+                          :aria-label="`恢复${group.label}粗细默认值`"
+                          title="恢复默认值"
+                          type="text"
+                          @click="resetTextStyleSetting(group.key, 'weight')"
+                          ><template #icon><ReloadOutlined /></template
+                        ></a-button>
+                      </div>
+                      <div class="skill-style-control">
+                        <label
+                          >行高<a-input-number
+                            v-model:value="imageSettings[group.key].lineHeight"
+                            :min="0.8"
+                            :max="3"
+                            :step="0.05"
+                        /></label>
+                        <a-button
+                          :aria-label="`恢复${group.label}行高默认值`"
+                          title="恢复默认值"
+                          type="text"
+                          @click="
+                            resetTextStyleSetting(group.key, 'lineHeight')
+                          "
+                          ><template #icon><ReloadOutlined /></template
+                        ></a-button>
+                      </div>
+                      <div class="skill-style-control">
+                        <label
+                          >字间距 (px)<a-input-number
+                            v-model:value="
+                              imageSettings[group.key].letterSpacing
+                            "
+                            :min="-3"
+                            :max="10"
+                            :step="0.5"
+                        /></label>
+                        <a-button
+                          :aria-label="`恢复${group.label}字间距默认值`"
+                          title="恢复默认值"
+                          type="text"
+                          @click="
+                            resetTextStyleSetting(group.key, 'letterSpacing')
+                          "
+                          ><template #icon><ReloadOutlined /></template
+                        ></a-button>
+                      </div>
+                      <div class="skill-style-control">
+                        <label
+                          >文字颜色<input
+                            v-model="imageSettings[group.key].color"
+                            type="color"
+                        /></label>
+                        <a-button
+                          :aria-label="`恢复${group.label}文字颜色默认值`"
+                          title="恢复默认值"
+                          type="text"
+                          @click="resetTextStyleSetting(group.key, 'color')"
+                          ><template #icon><ReloadOutlined /></template
+                        ></a-button>
+                      </div>
+                    </div>
+                  </fieldset>
+                  <fieldset class="skill-style-group">
+                    <legend>间距</legend>
+                    <div class="skill-style-fields">
+                      <div class="skill-style-control">
+                        <label
+                          >技能之间 (px)<a-input-number
+                            v-model:value="imageSettings.skillGap"
+                            :min="0"
+                            :max="100"
+                        /></label>
+                        <a-button
+                          aria-label="恢复技能间距默认值"
+                          title="恢复默认值"
+                          type="text"
+                          @click="resetSpacingSetting('skillGap')"
+                          ><template #icon><ReloadOutlined /></template
+                        ></a-button>
+                      </div>
+                      <div class="skill-style-control">
+                        <label
+                          >干员卡片之间 (px)<a-input-number
+                            v-model:value="imageSettings.cardGap"
+                            :min="0"
+                            :max="100"
+                        /></label>
+                        <a-button
+                          aria-label="恢复干员卡片间距默认值"
+                          title="恢复默认值"
+                          type="text"
+                          @click="resetSpacingSetting('cardGap')"
+                          ><template #icon><ReloadOutlined /></template
+                        ></a-button>
+                      </div>
+                    </div>
+                  </fieldset>
+                  <div>
+                    <a-button @click="resetImageSettings"
+                      >恢复默认样式</a-button
+                    >
+                  </div>
+                </div>
+              </a-collapse-panel>
+            </a-collapse>
             <a-form-item class="skill-display-mode" label="图片显示方式">
               <a-radio-group
                 v-model:value="displayMode"
@@ -373,6 +619,7 @@ onBeforeUnmount(() => {
           <div
             v-if="displayMode === 'layered' && selectedOperators.length"
             class="skill-card-list"
+            :style="imageStyle"
           >
             <div v-for="(operator, index) in selectedOperators" :key="index">
               <OperatorSkillCard
@@ -410,6 +657,7 @@ onBeforeUnmount(() => {
       ref="skillCardSource"
       aria-hidden="true"
       class="skill-generator-render-source skill-card-list"
+      :style="imageStyle"
     >
       <div v-for="(operator, index) in selectedOperators" :key="index">
         <OperatorSkillCard
