@@ -35,6 +35,7 @@ const navigationItems: NavigationItem[] = [
   { key: "/simulator", label: "排班模拟器", icon: ClusterOutlined },
   { key: "/schedule-reference", label: "排班表参考", icon: BookOutlined },
   { key: "/operator-skills", label: "基建技能一览", icon: BookOutlined },
+  { key: "/calculators/ranking", label: "效率排名", icon: CalculatorOutlined },
   {
     key: "/calculators",
     label: "计算器",
@@ -48,11 +49,6 @@ const navigationItems: NavigationItem[] = [
       {
         key: "/calculators/efficiency",
         label: "效率计算器",
-        icon: CalculatorOutlined,
-      },
-      {
-        key: "/calculators/ranking",
-        label: "效率排名",
         icon: CalculatorOutlined,
       },
       {
@@ -151,7 +147,11 @@ function handleNavigationOpenChange(keys: string[]): void {
 }
 
 function handleRouteChange(path: string): void {
-  if (path.startsWith("/calculators/")) {
+  if (
+    navigationItems
+      .find((item) => item.key === "/calculators")
+      ?.children?.some((child) => child.key === path)
+  ) {
     openNavigationKeys.value = ["/calculators"];
     return;
   }
