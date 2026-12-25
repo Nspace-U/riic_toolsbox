@@ -213,7 +213,7 @@
 
 :deep(.settings-progression-list) {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr));
   max-height: 680px;
   overflow: auto;
   gap: 6px;
@@ -221,33 +221,27 @@
 }
 
 :deep(.settings-progression-item) {
+  container-type: inline-size;
   border: 1px solid #e3e8e7;
   border-radius: calc(5px * var(--ui-radius-scale, 1));
   background: #fbfdfc;
 }
 
-:deep(.settings-progression-item .ant-card-body) {
+:deep(.settings-progression-item > .ant-card-body) {
   display: grid;
-  gap: 6px;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 4px 8px;
   padding: 6px;
 }
 
-:deep(.settings-progression-item-heading) {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  min-width: 0;
-}
-
-:deep(.settings-progression-item-heading .operator-avatar-display) {
-  flex: 0 0 auto;
+:deep(.settings-progression-item .operator-avatar-display) {
+  grid-row: span 2;
 }
 
 :deep(.settings-progression-item-copy) {
   display: grid;
   min-width: 0;
-  flex: 1 1 auto;
-  align-content: center;
   gap: 2px;
 }
 
@@ -259,7 +253,7 @@
   white-space: nowrap;
 }
 
-:deep(.settings-progression-item-copy span),
+:deep(.settings-progression-current),
 :deep(.settings-progression-no-node) {
   overflow: hidden;
   color: #879294;
@@ -269,7 +263,7 @@
 }
 
 :deep(.settings-progression-current) {
-  color: #49645f !important;
+  color: #49645f;
 }
 
 :deep(.settings-progression-node-editor-row) {
@@ -289,7 +283,18 @@
 
 :deep(.settings-progression-nodes > .ant-btn) {
   flex: 0 0 auto;
-  padding-inline: 7px;
+  padding-inline: 4px;
+}
+
+@container (max-width: 280px) {
+  :deep(.settings-progression-nodes) {
+    gap: 2px;
+  }
+
+  :deep(.settings-progression-nodes > .ant-btn) {
+    padding-inline: 1px;
+    font-size: 12px;
+  }
 }
 
 :deep(.settings-progression-node--current) {
@@ -514,7 +519,7 @@
 
 @media (max-width: 600px) {
   :deep(.settings-panel .ant-card-head),
-  :deep(.settings-panel .ant-card-body) {
+  :deep(.settings-panel > .ant-card-body) {
     padding-inline: 18px;
   }
 
@@ -540,9 +545,5 @@
 
   :deep(.settings-progression-filter-label) {
     flex-basis: 32px;
-  }
-
-  :deep(.settings-progression-list) {
-    grid-template-columns: minmax(0, 1fr);
   }
 }

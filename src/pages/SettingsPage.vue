@@ -1003,29 +1003,24 @@ watch(
               :bordered="false"
               class="settings-progression-item"
             >
-              <div class="settings-progression-item-heading">
-                <OperatorAvatarDisplay
-                  :elite-level="progressionAvatarElite(operator)"
-                  :operator-owned="progressionEntry(operator)?.owned === true"
-                  :operator="operator"
-                  :show-elite-level="true"
-                  :show-name="false"
-                  :show-profession="true"
-                  :show-rarity="true"
-                  :plain="true"
-                  :proportional-layout="true"
-                  :size="56"
-                />
-                <div class="settings-progression-item-copy">
-                  <strong>{{ operator.name }}</strong>
-                  <span
-                    >{{ operator.profession }} · {{ operator.branch }} ·
-                    {{ operator.rarity }}星</span
-                  >
-                  <span class="settings-progression-current"
-                    >当前练度：{{ progressionCurrentLabel(operator) }}</span
-                  >
-                </div>
+              <OperatorAvatarDisplay
+                :elite-level="progressionAvatarElite(operator)"
+                :operator-owned="progressionEntry(operator)?.owned === true"
+                :operator="operator"
+                show-branch
+                show-elite-level
+                :show-name="false"
+                show-profession
+                show-rarity
+                plain
+                proportional-layout
+                :size="84"
+              />
+              <div class="settings-progression-item-copy">
+                <strong>{{ operator.name }}</strong>
+                <span class="settings-progression-current"
+                  >当前练度：{{ progressionCurrentLabel(operator) }}</span
+                >
               </div>
               <div class="settings-progression-node-editor-row">
                 <a-button
