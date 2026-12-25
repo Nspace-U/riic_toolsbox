@@ -174,7 +174,6 @@ const preparedOperators = computed<PreparedOperator[]>(() => {
         skill.name,
         skill.facility,
         skill.unlockCondition,
-        skill.replacement,
         skill.description,
         ...getOperatorSkillTermKeys([skill]).flatMap((key) => {
           const reference = skill.termReferences.find(
