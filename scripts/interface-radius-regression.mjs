@@ -33,10 +33,28 @@ try {
   assert.equal(await slider.getAttribute("aria-valuenow"), "0");
   assert.equal(await radius(".settings-panel"), "0px");
   assert.equal(await radius(".ant-select-selector"), "0px");
+  const track = await page
+    .locator(".settings-radius-row .ant-slider")
+    .boundingBox();
+  const y = track.y + track.height / 2;
+  await page.mouse.move(track.x, y);
+  await page.mouse.down();
+  await page.mouse.move(track.x + track.width / 2, y, { steps: 8 });
+  assert.equal(await slider.getAttribute("aria-valuenow"), "100");
+  assert.equal(
+    await page.locator(".settings-radius-row output").textContent(),
+    "100%",
+  );
+  assert.equal(await radius(".settings-panel"), "6px");
+  assert.equal(await radius(".settings-progression-panel"), "0px");
+  await page.mouse.up();
+  assert.equal(await radius(".settings-progression-panel"), "6px");
+  await page.reload();
+  assert.equal(await slider.getAttribute("aria-valuenow"), "100");
   await slider.press("ArrowRight");
   assert.equal(
     await page.locator(".settings-radius-row output").textContent(),
-    "1%",
+    "101%",
   );
   await slider.press("End");
   assert.equal(await radius(".settings-panel"), "12px");
@@ -86,10 +104,10 @@ try {
     ".skill-preview-stage",
     ".skill-generator-render-source",
   ]) {
-    assert.equal(await radius(`${parent} .operator-card`), "6px");
+    assert.equal(await radius(`${parent} .operator-card`), "0px");
     assert.equal(
       await radius(`${parent} .operator-skill-row--replaced`),
-      "4px",
+      "0px",
     );
   }
 

@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { ReloadOutlined } from "@ant-design/icons-vue";
+import { ref } from "vue";
 
 import {
   MAX_RADIUS_PERCENT,
@@ -8,31 +9,48 @@ import {
 
 const { radiusPercent, setRadiusPercent, resetRadiusPercent } =
   useInterfaceRadius();
+const previewPercent = ref(radiusPercent.value);
 
 function formatRadiusPercent(value?: number): string {
-  return `${value ?? radiusPercent.value}%`;
+  return `${value ?? previewPercent.value}%`;
+}
+
+function applyRadius() {
+  if (previewPercent.value !== radiusPercent.value) {
+    setRadiusPercent(previewPercent.value);
+  }
+}
+
+function resetRadius() {
+  resetRadiusPercent();
+  previewPercent.value = radiusPercent.value;
 }
 </script>
 
 <template>
-  <a-card :bordered="false" class="settings-panel" title="界面外观">
+  <a-card
+    :bordered="false"
+    class="settings-panel"
+    :style="{ '--ui-radius-scale': previewPercent / 100 }"
+    title="界面外观"
+  >
     <div class="settings-radius-row">
       <span id="settings-radius-label">圆角大小</span>
       <a-slider
+        v-model:value="previewPercent"
         :max="MAX_RADIUS_PERCENT"
         :min="0"
         :step="1"
         :tip-formatter="formatRadiusPercent"
-        :value="radiusPercent"
         aria-labelled-by-for-handle="settings-radius-label"
-        @update:value="setRadiusPercent"
+        @after-change="applyRadius"
       />
-      <output>{{ radiusPercent }}%</output>
+      <output>{{ previewPercent }}%</output>
       <a-button
         aria-label="恢复默认圆角大小"
         size="small"
         title="恢复默认"
-        @click="resetRadiusPercent"
+        @click="resetRadius"
       >
         <template #icon><ReloadOutlined /></template>
       </a-button>

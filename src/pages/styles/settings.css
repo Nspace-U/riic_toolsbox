@@ -220,6 +220,11 @@
   padding-inline-end: 4px;
 }
 
+.settings-page:has(.settings-radius-row:active)
+  :deep(.settings-progression-list) {
+  will-change: transform;
+}
+
 :deep(.settings-progression-item) {
   container-type: inline-size;
   border: 1px solid #e3e8e7;
