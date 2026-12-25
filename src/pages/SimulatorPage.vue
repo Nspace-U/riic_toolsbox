@@ -102,6 +102,7 @@ import {
   createSpecialOperatorAvatarLabelResolver,
   RECYCLE_OUTPUT_PRODUCT,
   facilityId,
+  fixedProgressionNodes,
   importPowerSummary,
   isPercentageOperator,
   isTermOperator,
@@ -4742,20 +4743,12 @@ function progressionMenuNodes(
     return nodes;
   }
 
-  const maxEliteLevel = Math.min(
-    operator.maxEliteLevel ?? 0,
-    operator.rarity === 3 ? 1 : 2,
-  );
   const nodeMap = new Map(nodes.map((node) => [node.key, node]));
-  Array.from({ length: maxEliteLevel + 1 }, (_, value) =>
-    nodeMap.set(`elite-${value}`, {
-      key: `elite-${value}`,
-      type: "elite" as const,
-      value,
-      label: `精英${value}`,
-      facilities: [type],
-    }),
-  );
+  for (const node of fixedProgressionNodes(operator.rarity)) {
+    if (node.value <= (operator.maxEliteLevel ?? 0)) {
+      nodeMap.set(node.key, { ...node, facilities: [type] });
+    }
+  }
   return [...nodeMap.values()].sort((left, right) => {
     if (left.type !== right.type) {
       return left.type === "elite" ? -1 : 1;

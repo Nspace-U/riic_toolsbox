@@ -99,10 +99,31 @@ const packageModule = await import(
   assert.equal(resolve({ manualElite: 1, manualLevel: 1 }).upgraded, true);
 
   const {
+    fixedProgressionNodes,
     maximumProgressionForFacility,
     minimumProgressionForNodes,
     progressionEntryFromUnknown,
+    progressionNodesForFacility,
   } = packageModule;
+
+  assert.deepEqual(
+    fixedProgressionNodes(6).map((node) => node.label),
+    ["精0", "精1", "精2"],
+  );
+  assert.deepEqual(
+    fixedProgressionNodes(3).map((node) => node.label),
+    ["精0", "精1"],
+  );
+  assert.deepEqual(
+    fixedProgressionNodes(2).map((node) => node.label),
+    ["1级", "30级"],
+  );
+  assert.deepEqual(
+    progressionNodesForFacility(skillFile, "trading", 6).map(
+      (node) => node.label,
+    ),
+    ["精0", "精2", "30级"],
+  );
 
   assert.deepEqual(minimumProgressionForNodes([]), { elite: 0, level: 1 });
   assert.deepEqual(maximumProgressionForFacility(skillFile, "processing"), {

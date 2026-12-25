@@ -213,7 +213,7 @@
 
 :deep(.settings-progression-list) {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 210px), 1fr));
   max-height: 680px;
   overflow: auto;
   gap: 6px;
@@ -253,17 +253,17 @@
   white-space: nowrap;
 }
 
-:deep(.settings-progression-current),
-:deep(.settings-progression-no-node) {
+:deep(.settings-progression-current) {
   overflow: hidden;
-  color: #879294;
+  color: #49645f;
   font-size: 11px;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-:deep(.settings-progression-current) {
-  color: #49645f;
+:deep(.settings-progression-no-node) {
+  color: #879294;
+  font-size: 11px;
 }
 
 :deep(.settings-progression-node-editor-row) {
@@ -273,31 +273,33 @@
   min-width: 0;
 }
 
+:deep(.settings-progression-node-editor-row > .ant-btn) {
+  flex-shrink: 0;
+}
+
 :deep(.settings-progression-nodes) {
-  display: flex;
   min-width: 0;
-  flex: 1 1 auto;
-  flex-wrap: wrap;
-  gap: 4px;
+  flex: 0 1 120px;
 }
 
 :deep(.settings-progression-nodes > .ant-btn) {
-  flex: 0 0 auto;
-  padding-inline: 4px;
+  flex: 1 1 0;
+  padding-inline: 0;
 }
 
-@container (max-width: 280px) {
-  :deep(.settings-progression-nodes) {
-    gap: 2px;
+@container (max-width: 240px) {
+  :deep(.settings-progression-item > .ant-card-body) {
+    column-gap: 6px;
+    padding: 4px;
   }
 
-  :deep(.settings-progression-nodes > .ant-btn) {
-    padding-inline: 1px;
-    font-size: 12px;
+  :deep(.settings-progression-node-editor-row) {
+    gap: 4px;
   }
 }
 
-:deep(.settings-progression-node--current) {
+:deep(.settings-progression-nodes > .ant-btn[aria-pressed="true"]) {
+  z-index: 2;
   color: #245f59 !important;
   border-color: #72a99e !important;
   background: #e3f0ed !important;

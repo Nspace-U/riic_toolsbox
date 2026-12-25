@@ -82,7 +82,7 @@ try {
     operator: {
       ...operator,
       termReferences: [affiliation],
-      skills: ["精英0", "精英2", "30级"].map((unlockCondition, index) => ({
+      skills: ["精0", "精1", "精2", "30级"].map((unlockCondition, index) => ({
         slot: String(index),
         unlockCondition,
         name: `技能${index}`,
@@ -105,7 +105,7 @@ try {
   const cardHtml = await renderToString(card);
   assert.match(cardHtml, /operator-avatar-branch/);
   assert.match(cardHtml, /operator-skill-row--replaced/);
-  assert.doesNotMatch(cardHtml, /ant-tag|被替换|贸易站|精英0|技能术语/);
+  assert.doesNotMatch(cardHtml, /ant-tag|被替换|贸易站|精0|技能术语/);
   assert.ok(!cardHtml.replace(/<[^>]*>/g, "").includes(operator.id));
   assert.match(cardHtml, /所属术语/);
   assert.match(cardHtml, /包含以下干员\s+能天使、德克萨斯/);
@@ -115,7 +115,7 @@ try {
         /class="operator-skill-unlock"[^>]*>(.*?)<\/span>/gs,
       ),
     ].map(([, text]) => text.replace(/<[^>]*>/g, "").trim()),
-    ["—", "精英2", "30级"],
+    ["—", "精1", "精2", "30级"],
   );
 
   const specialAvatar = createSSRApp({

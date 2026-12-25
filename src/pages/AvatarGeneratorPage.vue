@@ -30,9 +30,9 @@ interface EliteOption {
 }
 
 const AVATAR_STAGES: EliteOption[] = [
-  { value: 0, label: "精英 0" },
-  { value: 1, label: "精英 1" },
-  { value: 2, label: "精英 2" },
+  { value: 0, label: "精0" },
+  { value: 1, label: "精1" },
+  { value: 2, label: "精2" },
 ];
 
 const { operators, loading, errorMessage, ready, reload } = useBaseData();
@@ -263,9 +263,7 @@ async function handleDownload(): Promise<void> {
     return;
   }
 
-  const eliteLabel =
-    selectedEliteOption.value?.label.replace(/\s/g, "") ??
-    `精${selectedEliteLevel.value}`;
+  const eliteLabel = `精${selectedEliteLevel.value}`;
   const moodLabel = moodScattered.value ? "-心情涣散" : "";
   const widthLabel =
     outputWidth.value === undefined ? "" : `-${effectiveOutputWidth.value}`;

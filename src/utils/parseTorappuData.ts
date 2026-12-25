@@ -159,7 +159,7 @@ function conditionLevel(condition: TorappuCondition | undefined): number {
 function conditionLabel(condition: TorappuCondition | undefined): string {
   const phase = phaseValue(condition);
   const level = conditionLevel(condition);
-  return level === 1 ? `精英${phase}` : `${level}级`;
+  return level === 1 ? `精${phase}` : `${level}级`;
 }
 
 function stripDescriptionTags(value: string): string {

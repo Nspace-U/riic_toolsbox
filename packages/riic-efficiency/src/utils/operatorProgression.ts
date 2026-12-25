@@ -31,7 +31,7 @@ function nodeKey(type: "elite" | "level", value: number): string {
 }
 
 function nodeLabel(type: "elite" | "level", value: number): string {
-  return type === "elite" ? `精英${value}` : `${value}级`;
+  return type === "elite" ? `精${value}` : `${value}级`;
 }
 
 function progressionNodeFromStage(
@@ -390,7 +390,7 @@ export function fixedProgressionNodes(
     key: `elite-${value}`,
     type: "elite" as const,
     value,
-    label: `精英${value}`,
+    label: nodeLabel("elite", value),
     facilities: [],
   }));
 }

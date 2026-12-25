@@ -69,7 +69,7 @@ function isReplaced(skill: OperatorSkill): boolean {
 }
 
 function unlockLabel(condition: string): string {
-  return !condition || condition === "精英0" ? "—" : condition;
+  return !condition || condition === "精0" ? "—" : condition;
 }
 
 function skillKey(skill: OperatorSkill): string {

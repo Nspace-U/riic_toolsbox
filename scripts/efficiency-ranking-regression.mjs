@@ -54,7 +54,7 @@ try {
   }
   const expectedUnlocks = [0, 1, 2].map((phase) => ({
     name: `技能${phase}`,
-    unlockCondition: `精英${phase}`,
+    unlockCondition: `精${phase}`,
   }));
   assert.deepEqual(
     parseFixture((phase) => `PHASE_${phase}`),

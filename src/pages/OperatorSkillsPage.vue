@@ -78,7 +78,10 @@ const sortOptions = [
 ];
 
 const normalizedSearchText = computed(() =>
-  searchText.value.trim().toLocaleLowerCase(),
+  searchText.value
+    .trim()
+    .toLocaleLowerCase()
+    .replace(/^精英([012])$/, "精$1"),
 );
 
 function isReplaced(skill: OperatorSkill): boolean {
@@ -420,7 +423,7 @@ onBeforeUnmount(() => {
             showTerms,
             showTermDefinitions,
             showSkillTermDefinitions,
-            searchText,
+            normalizedSearchText,
           ]"
           :operator="row.operator"
           :operator-terms="row.terms"
@@ -428,7 +431,7 @@ onBeforeUnmount(() => {
           :show-term-definitions="showTermDefinitions"
           :show-terms="showTerms"
           :rich-text-styles="richTextStyles"
-          :search-text="searchText"
+          :search-text="normalizedSearchText"
           :skills="row.operator.skills"
           :terms="terms"
           :visible-skills="row.skills"

@@ -355,7 +355,7 @@ onMounted(updateNameFontSize);
       </span>
       <img
         v-if="showEliteLevel && sources.eliteIconUrl"
-        :alt="`精英${eliteLevel}`"
+        :alt="`精${eliteLevel}`"
         class="operator-avatar-badge operator-avatar-badge--elite"
         :src="sources.eliteIconUrl"
         :style="badgeStyle('elite')"

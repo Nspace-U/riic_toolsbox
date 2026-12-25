@@ -395,7 +395,7 @@ function progressionAvatarElite(operator: Operator): 0 | 1 | 2 {
 
 function progressionCurrentLabel(operator: Operator): string {
   const entry = progressionEntry(operator);
-  return entry?.owned ? `精英${entry.elite} · ${entry.level}级` : "—";
+  return entry?.owned ? `精${entry.elite} · ${entry.level}级` : "—";
 }
 
 function facilityFilterStyle(
@@ -1014,7 +1014,7 @@ watch(
                 show-rarity
                 plain
                 proportional-layout
-                :size="84"
+                :size="76"
               />
               <div class="settings-progression-item-copy">
                 <strong>{{ operator.name }}</strong>
@@ -1031,26 +1031,23 @@ watch(
                 >
                   <template #icon><ReloadOutlined /></template>
                 </a-button>
-                <div
+                <a-button-group
                   v-if="progressionNodes(operator).length"
+                  :aria-label="`${operator.name}练度`"
                   class="settings-progression-nodes"
+                  role="group"
+                  size="small"
                 >
                   <a-button
                     v-for="node in fixedProgressionNodes(operator.rarity)"
                     :key="node.key"
-                    :class="{
-                      'settings-progression-node--current': nodeIsCurrent(
-                        operator,
-                        node,
-                      ),
-                    }"
+                    :aria-pressed="nodeIsCurrent(operator, node)"
                     :title="nodeFacilities(node)"
-                    size="small"
                     @click="updateProgressionNode(operator, node)"
                   >
                     {{ node.label }}
                   </a-button>
-                </div>
+                </a-button-group>
                 <span v-else class="settings-progression-no-node"
                   >暂无可编辑的基建技能节点</span
                 >
