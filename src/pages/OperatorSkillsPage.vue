@@ -28,7 +28,6 @@ type OperatorDisplayRow = {
   skills: OperatorSkill[];
   terms: SkillTermReference[];
   implementationOrder: number | undefined;
-  searchMatchedHiddenSkill: boolean;
 };
 type PreparedSkill = {
   skill: OperatorSkill;
@@ -208,42 +207,27 @@ const preparedOperators = computed<PreparedOperator[]>(() => {
 
 function buildFilteredOperatorRows(): OperatorDisplayRow[] {
   const query = normalizedSearchText.value;
+  const includeReplaced = Boolean(query) || showReplaced.value;
   const selected = new Set(selectedFacilities.value);
   const rows: OperatorDisplayRow[] = [];
 
   preparedOperators.value.forEach((prepared) => {
-    const facilitySkills = prepared.skills.filter(({ skill, replaced }) => {
-      return (
-        (showReplaced.value || !replaced) &&
-        (!selected.size || selected.has(skill.facility))
-      );
-    });
-    if (facilitySkills.length === 0) {
-      return;
-    }
-
     const matchesOperator = !query || prepared.searchText.includes(query);
-    const matchedSkills =
-      matchesOperator || !query
-        ? facilitySkills
-        : facilitySkills.filter(({ searchText }) => searchText.includes(query));
+    const matchedSkills = prepared.skills.filter(
+      ({ skill, replaced, searchText }) =>
+        (!selected.size || selected.has(skill.facility)) &&
+        (includeReplaced || !replaced) &&
+        (matchesOperator || searchText.includes(query)),
+    );
     if (matchedSkills.length === 0) {
       return;
     }
-
-    const visibleSkills = new Set(matchedSkills.map(({ skill }) => skill));
-    const searchMatchedHiddenSkill =
-      Boolean(query) &&
-      prepared.skills.some(({ skill, searchText }) => {
-        return !visibleSkills.has(skill) && searchText.includes(query);
-      });
 
     rows.push({
       operator: prepared.operator,
       skills: matchedSkills.map(({ skill }) => skill),
       terms: prepared.terms,
       implementationOrder: prepared.implementationOrder,
-      searchMatchedHiddenSkill,
     });
   });
 
@@ -252,18 +236,9 @@ function buildFilteredOperatorRows(): OperatorDisplayRow[] {
 
 const filteredOperatorRows = ref<OperatorDisplayRow[]>([]);
 
-function updateFilteredOperatorRows(): void {
+function updateFilteredOperatorRows() {
   filterUpdateTimer = undefined;
-  const rows = buildFilteredOperatorRows();
-  filteredOperatorRows.value = rows;
-
-  if (normalizedSearchText.value) {
-    expandedOperatorIds.value = new Set(
-      rows
-        .filter((row) => row.searchMatchedHiddenSkill)
-        .map((row) => row.operator.id),
-    );
-  }
+  filteredOperatorRows.value = buildFilteredOperatorRows();
 }
 
 function scheduleFilteredOperatorUpdate(): void {
