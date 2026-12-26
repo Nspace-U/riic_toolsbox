@@ -23,122 +23,175 @@ function sortedCluePreferences(
   );
 }
 
+interface ProductionTotals {
+  first: FacilityEfficiencyResult;
+  basePerCycle: number;
+  actualPerCycle: number;
+  effectivePerCycle: number;
+  conversion?: ProductionValue["conversion"];
+  cluePreferences: CluePreference[];
+  baseMaterialsPerCycle: Record<string, number>;
+  materialsPerCycle: Record<string, number>;
+  effectiveMaterialsPerCycle: Record<string, number>;
+}
+
+function addMaterials(
+  totals: Record<string, number>,
+  rates: Record<string, number> | undefined,
+  durationHours: number,
+) {
+  for (const [material, amount] of Object.entries(rates ?? {})) {
+    const resource = canonicalResourceKey(material);
+    totals[resource] = (totals[resource] ?? 0) + amount * durationHours;
+  }
+}
+
+function addProduction(
+  products: Map<string, ProductionTotals>,
+  result: FacilityEfficiencyResult,
+  durationHours: number,
+) {
+  const { production } = result;
+  if (!production) return;
+  const product = canonicalResourceKey(production.product);
+  let totals = products.get(product);
+  if (!totals) {
+    totals = {
+      first: result,
+      basePerCycle: 0,
+      actualPerCycle: 0,
+      effectivePerCycle: 0,
+      cluePreferences: [],
+      baseMaterialsPerCycle: {},
+      materialsPerCycle: {},
+      effectiveMaterialsPerCycle: {},
+    };
+    products.set(product, totals);
+  }
+  totals.conversion ??= production.conversion;
+  totals.cluePreferences.push(
+    ...(production.cluePreferences ?? result.cluePreferences ?? []),
+  );
+  totals.basePerCycle += production.baseAmountPerHour * durationHours;
+  totals.actualPerCycle += production.amountPerHour * durationHours;
+  totals.effectivePerCycle +=
+    (production.effectiveAmountPerHour ?? production.amountPerHour) *
+    durationHours;
+  addMaterials(
+    totals.baseMaterialsPerCycle,
+    production.baseMaterialPerHour ?? production.materialPerHour,
+    durationHours,
+  );
+  addMaterials(
+    totals.materialsPerCycle,
+    production.materialPerHour,
+    durationHours,
+  );
+  addMaterials(
+    totals.effectiveMaterialsPerCycle,
+    production.effectiveMaterialPerHour ?? production.materialPerHour,
+    durationHours,
+  );
+}
+
+function materialRates(
+  totals: Record<string, number>,
+  totalHours: number,
+): Record<string, number> {
+  return Object.fromEntries(
+    Object.entries(totals).map(([material, amount]) => [
+      material,
+      amount / totalHours,
+    ]),
+  );
+}
+
+function dailyProduction(
+  product: string,
+  totals: ProductionTotals,
+  totalHours: number,
+  source?: ProductionValue,
+): ProductionValue {
+  const baseAmountPerHour = totals.basePerCycle / totalHours;
+  const amountPerHour = totals.actualPerCycle / totalHours;
+  const effectiveAmountPerHour = totals.effectivePerCycle / totalHours;
+  const baseMaterialPerHour = materialRates(
+    totals.baseMaterialsPerCycle,
+    totalHours,
+  );
+  const materialPerHour = materialRates(totals.materialsPerCycle, totalHours);
+  const effectiveMaterialPerHour = materialRates(
+    totals.effectiveMaterialsPerCycle,
+    totalHours,
+  );
+  const includeEffective =
+    source?.effectiveAmountPerHour !== undefined ||
+    Math.abs(effectiveAmountPerHour - amountPerHour) > EPSILON;
+  return {
+    ...source,
+    product,
+    ...(totals.cluePreferences.length > 0
+      ? { cluePreferences: sortedCluePreferences(totals.cluePreferences) }
+      : {}),
+    ...(totals.conversion ? { conversion: totals.conversion } : {}),
+    baseAmountPerHour,
+    baseAmountPerDay: baseAmountPerHour * 24,
+    ...(Object.keys(baseMaterialPerHour).length > 0
+      ? { baseMaterialPerHour }
+      : {}),
+    amountPerHour,
+    amountPerDay: amountPerHour * 24,
+    ...(Object.keys(materialPerHour).length > 0 ? { materialPerHour } : {}),
+    ...(includeEffective
+      ? {
+          effectiveAmountPerHour,
+          effectiveAmountPerDay: effectiveAmountPerHour * 24,
+          ...(Object.keys(effectiveMaterialPerHour).length > 0
+            ? { effectiveMaterialPerHour }
+            : {}),
+        }
+      : {}),
+  };
+}
+
 export function aggregateDaily(
   plans: EfficiencyPlanResult[],
   totalHours: number,
 ): FacilityEfficiencyResult[] {
-  const first = plans[0]?.facilities ?? [];
-  return first.map((result) => {
-    const amounts = plans
-      .map(
-        (plan) =>
-          plan.facilities.find(
-            (candidate) => candidate.facility.id === result.facility.id,
-          )?.production,
-      )
-      .filter((production): production is ProductionValue => !!production);
-    const cluePreferences = sortedCluePreferences(
-      plans.flatMap(
-        (plan) =>
-          plan.facilities.find(
-            (candidate) => candidate.facility.id === result.facility.id,
-          )?.cluePreferences ?? [],
-      ),
-    );
-    if (amounts.length === 0 || totalHours <= EPSILON) return result;
-    const totals = plans.reduce(
-      (sum, plan) => {
-        const production = plan.facilities.find(
-          (candidate) => candidate.facility.id === result.facility.id,
-        )?.production;
-        if (!production) return sum;
-        sum.base += production.baseAmountPerHour * plan.durationHours;
-        sum.actual += production.amountPerHour * plan.durationHours;
-        sum.effective +=
-          (production.effectiveAmountPerHour ?? production.amountPerHour) *
-          plan.durationHours;
-        Object.entries(
-          production.baseMaterialPerHour ?? production.materialPerHour ?? {},
-        ).forEach(([material, amount]) => {
-          sum.baseMaterials[canonicalResourceKey(material)] =
-            (sum.baseMaterials[canonicalResourceKey(material)] ?? 0) +
-            amount * plan.durationHours;
-        });
-        Object.entries(production.materialPerHour ?? {}).forEach(
-          ([material, amount]) => {
-            sum.materials[canonicalResourceKey(material)] =
-              (sum.materials[canonicalResourceKey(material)] ?? 0) +
-              amount * plan.durationHours;
-          },
-        );
-        Object.entries(
-          production.effectiveMaterialPerHour ??
-            production.materialPerHour ??
-            {},
-        ).forEach(([material, amount]) => {
-          sum.effectiveMaterials[canonicalResourceKey(material)] =
-            (sum.effectiveMaterials[canonicalResourceKey(material)] ?? 0) +
-            amount * plan.durationHours;
-        });
-        return sum;
-      },
-      {
-        base: 0,
-        actual: 0,
-        effective: 0,
-        baseMaterials: {} as Record<string, number>,
-        materials: {} as Record<string, number>,
-        effectiveMaterials: {} as Record<string, number>,
-      },
-    );
-    const amountPerHour = totals.actual / totalHours;
-    const effectiveAmountPerHour = totals.effective / totalHours;
-    const baseMaterialPerHour = Object.fromEntries(
-      Object.entries(totals.baseMaterials).map(([material, amount]) => [
-        material,
-        amount / totalHours,
-      ]),
-    );
-    const materialPerHour = Object.fromEntries(
-      Object.entries(totals.materials).map(([material, amount]) => [
-        material,
-        amount / totalHours,
-      ]),
-    );
-    const effectiveMaterialPerHour = Object.fromEntries(
-      Object.entries(totals.effectiveMaterials).map(([material, amount]) => [
-        material,
-        amount / totalHours,
-      ]),
-    );
-    return {
-      ...result,
-      ...(cluePreferences.length > 0 ? { cluePreferences } : {}),
-      production: {
-        ...result.production,
-        product: canonicalResourceKey(
-          amounts[0]?.product ?? result.production?.product ?? "",
-        ),
-        ...(cluePreferences.length > 0 ? { cluePreferences } : {}),
-        baseAmountPerHour: totals.base / totalHours,
-        baseAmountPerDay: (totals.base / totalHours) * 24,
-        ...(Object.keys(baseMaterialPerHour).length > 0
-          ? { baseMaterialPerHour }
+  if (totalHours <= EPSILON) return plans[0]?.facilities.slice() ?? [];
+
+  const byFacility = new Map<
+    string,
+    { first: FacilityEfficiencyResult; products: Map<string, ProductionTotals> }
+  >();
+  for (const { facilities, durationHours } of plans) {
+    for (const result of facilities) {
+      const { id } = result.facility;
+      let group = byFacility.get(id);
+      if (!group) {
+        group = { first: result, products: new Map() };
+        byFacility.set(id, group);
+      }
+      addProduction(group.products, result, durationHours);
+    }
+  }
+  return [...byFacility.values()].flatMap(({ first, products }) => {
+    if (products.size === 0) return [first];
+    return Array.from(products, ([product, totals]) => {
+      const production = dailyProduction(
+        product,
+        totals,
+        totalHours,
+        totals.first.production,
+      );
+      return {
+        ...totals.first,
+        ...(production.cluePreferences
+          ? { cluePreferences: production.cluePreferences }
           : {}),
-        amountPerHour,
-        amountPerDay: amountPerHour * 24,
-        ...(Object.keys(materialPerHour).length > 0 ? { materialPerHour } : {}),
-        ...(Math.abs(effectiveAmountPerHour - amountPerHour) > EPSILON
-          ? {
-              effectiveAmountPerHour,
-              effectiveAmountPerDay: effectiveAmountPerHour * 24,
-              ...(Object.keys(effectiveMaterialPerHour).length > 0
-                ? { effectiveMaterialPerHour }
-                : {}),
-            }
-          : {}),
-      },
-    };
+        production,
+      };
+    });
   });
 }
 
@@ -146,128 +199,17 @@ export function aggregateDailyProductions(
   plans: EfficiencyPlanResult[],
   totalHours: number,
 ): ProductionValue[] {
-  if (totalHours <= EPSILON) {
-    return [];
-  }
+  if (totalHours <= EPSILON) return [];
 
-  const grouped = new Map<
-    string,
-    {
-      basePerCycle: number;
-      actualPerCycle: number;
-      effectivePerCycle: number;
-      conversion?: ProductionValue["conversion"];
-      cluePreferences: CluePreference[];
-      baseMaterialsPerCycle: Record<string, number>;
-      materialsPerCycle: Record<string, number>;
-      effectiveMaterialsPerCycle: Record<string, number>;
+  const products = new Map<string, ProductionTotals>();
+  for (const { facilities, durationHours } of plans) {
+    for (const result of facilities) {
+      addProduction(products, result, durationHours);
     }
-  >();
-  plans.forEach((plan) => {
-    plan.facilities.forEach((facility) => {
-      const production = facility.production;
-      if (!production) {
-        return;
-      }
-      const product = canonicalResourceKey(production.product);
-      const rate =
-        production.effectiveAmountPerHour ?? production.amountPerHour;
-      const current = grouped.get(product) ?? {
-        basePerCycle: 0,
-        actualPerCycle: 0,
-        effectivePerCycle: 0,
-        conversion: production.conversion,
-        cluePreferences: [],
-        baseMaterialsPerCycle: {},
-        materialsPerCycle: {},
-        effectiveMaterialsPerCycle: {},
-      };
-      if (!current.conversion && production.conversion) {
-        current.conversion = production.conversion;
-      }
-      current.cluePreferences = sortedCluePreferences([
-        ...current.cluePreferences,
-        ...(production.cluePreferences ?? []),
-      ]);
-      current.basePerCycle +=
-        production.baseAmountPerHour * plan.durationHours;
-      current.actualPerCycle += production.amountPerHour * plan.durationHours;
-      current.effectivePerCycle += rate * plan.durationHours;
-      Object.entries(
-        production.baseMaterialPerHour ?? production.materialPerHour ?? {},
-      ).forEach(([material, amount]) => {
-        const resource = canonicalResourceKey(material);
-        current.baseMaterialsPerCycle[resource] =
-          (current.baseMaterialsPerCycle[resource] ?? 0) +
-          amount * plan.durationHours;
-      });
-      Object.entries(production.materialPerHour ?? {}).forEach(
-        ([material, amount]) => {
-          const resource = canonicalResourceKey(material);
-          current.materialsPerCycle[resource] =
-            (current.materialsPerCycle[resource] ?? 0) +
-            amount * plan.durationHours;
-        },
-      );
-      Object.entries(
-        production.effectiveMaterialPerHour ?? production.materialPerHour ?? {},
-      ).forEach(([material, amount]) => {
-        const resource = canonicalResourceKey(material);
-        current.effectiveMaterialsPerCycle[resource] =
-          (current.effectiveMaterialsPerCycle[resource] ?? 0) +
-          amount * plan.durationHours;
-      });
-      grouped.set(product, current);
-    });
-  });
-
-  return Array.from(grouped, ([product, value]) => {
-    const baseAmountPerHour = value.basePerCycle / totalHours;
-    const amountPerHour = value.actualPerCycle / totalHours;
-    const effectiveAmountPerHour = value.effectivePerCycle / totalHours;
-    const materialPerHour = Object.fromEntries(
-      Object.entries(value.materialsPerCycle).map(([material, amount]) => [
-        material,
-        amount / totalHours,
-      ]),
-    );
-    const baseMaterialPerHour = Object.fromEntries(
-      Object.entries(value.baseMaterialsPerCycle).map(([material, amount]) => [
-        material,
-        amount / totalHours,
-      ]),
-    );
-    const effectiveMaterialPerHour = Object.fromEntries(
-      Object.entries(value.effectiveMaterialsPerCycle).map(
-        ([material, amount]) => [material, amount / totalHours],
-      ),
-    );
-    return {
-      product,
-      ...(value.cluePreferences.length > 0
-        ? { cluePreferences: value.cluePreferences }
-        : {}),
-      ...(value.conversion ? { conversion: value.conversion } : {}),
-      baseAmountPerHour,
-      baseAmountPerDay: baseAmountPerHour * 24,
-      ...(Object.keys(baseMaterialPerHour).length > 0
-        ? { baseMaterialPerHour }
-        : {}),
-      amountPerHour,
-      amountPerDay: amountPerHour * 24,
-      ...(Math.abs(effectiveAmountPerHour - amountPerHour) > EPSILON
-        ? {
-            effectiveAmountPerHour,
-            effectiveAmountPerDay: effectiveAmountPerHour * 24,
-          }
-        : {}),
-      ...(Object.keys(materialPerHour).length > 0 ? { materialPerHour } : {}),
-      ...(Math.abs(effectiveAmountPerHour - amountPerHour) > EPSILON &&
-      Object.keys(effectiveMaterialPerHour).length > 0
-        ? { effectiveMaterialPerHour }
-        : {}),
-    };
-  });
+  }
+  return Array.from(products, ([product, totals]) =>
+    dailyProduction(product, totals, totalHours),
+  );
 }
 
 function selectedDailyAmount(production: ProductionValue): number {

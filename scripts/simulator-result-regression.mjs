@@ -42,12 +42,10 @@ const resultBlock = template.slice(resultDisplayIndex, calculationEndIndex);
 
 assert.match(template, /const resultDisplay = computed<ResultDisplay/);
 assert.match(template, /return buildResultDisplay\(result, \{/);
-assert.match(template, /sourceFacilityForProduct: dailyOutputSourceFacility/);
 assert.match(
   template,
-  /function dailyOutputSourceFacility\(product: string\): RoomKey \| undefined \{/,
+  /sourceFacilityForProduct: \(product\) =>\s+resultPresentationSourceFacility\(product, result\)/,
 );
-assert.match(template, /if \(product === "信用"\) \{\s+return "meeting";/);
 
 assert.match(template, /import SimulatorDisplayCard from/);
 assert.match(template, /import SimulatorDisplayTile from/);

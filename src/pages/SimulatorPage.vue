@@ -109,6 +109,7 @@ import {
   mapSpecialOperators,
   nodesForOperator,
   progressionNodesForFacility,
+  resultPresentationSourceFacility,
   resolveOperatorProgression,
   resizeImportedRooms,
   formatBasePointLabel,
@@ -1212,15 +1213,6 @@ const dailySanityAmounts = computed<SanityResourceAmounts | undefined>(() => {
     : undefined;
 });
 
-function dailyOutputSourceFacility(product: string): RoomKey | undefined {
-  if (product === "信用") {
-    return "meeting";
-  }
-  return efficiencyResult.value?.dailyFacilities.find(
-    (facility) => facility.production?.product === product,
-  )?.facility.type;
-}
-
 function displayTileAccent(tile: DisplayTile): string | undefined {
   const productColor = productAccent(tile.product ?? "");
   if (productColor) {
@@ -1314,7 +1306,8 @@ const resultDisplay = computed<ResultDisplay | undefined>(() => {
     basePointLabel: (term) => basePointLabel(term),
     basePointSource: (source) => basePointSourceText(source),
     visibleBasePointTerms: visibleTerms,
-    sourceFacilityForProduct: dailyOutputSourceFacility,
+    sourceFacilityForProduct: (product) =>
+      resultPresentationSourceFacility(product, result),
   });
 });
 

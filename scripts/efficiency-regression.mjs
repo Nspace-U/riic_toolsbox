@@ -82,6 +82,8 @@ async function loadRuntime() {
           },
         ),
       aggregateDailyOutputs: packageModule.aggregateDailyOutputs,
+      resultPresentationSourceFacility:
+        packageModule.resultPresentationSourceFacility,
       parseLmdDroneStrategy: packageModule.parseLmdDroneStrategy,
       parseMaaScheduleText: maaModule.parseMaaScheduleText,
       serializeMaaSchedule: maaModule.serializeMaaSchedule,
@@ -438,6 +440,15 @@ function facilityResult(result, type) {
   return facility;
 }
 
+function dailyFacilityProduction(result, facilityId, product) {
+  const entry = result.dailyFacilities.find(
+    ({ facility, production }) =>
+      facility.id === facilityId && production?.product === product,
+  );
+  assert.ok(entry?.production, `缺少 ${facilityId} 的${product}日均产出`);
+  return entry.production;
+}
+
 function assertSkillDetails(result, operators) {
   assert.deepEqual(
     [...new Set(result.combinationDetails.map((detail) => detail.operator))],
@@ -453,6 +464,7 @@ function runTests(runtime) {
     catalog,
     parseLmdDroneStrategy,
     parseMaaScheduleText,
+    resultPresentationSourceFacility,
     serializeMaaSchedule,
   } = runtime;
 
@@ -1300,6 +1312,10 @@ function runTests(runtime) {
   );
   assert.ok(dailyClue);
   assert.ok(dailyCredit);
+  assert.equal(
+    resultPresentationSourceFacility("信用", dailyOutput),
+    "meeting",
+  );
   assert.ok(
     Math.abs(
       dailyCredit.amountPerDay -
@@ -1322,6 +1338,95 @@ function runTests(runtime) {
       ({ kind, product }) => kind === "net" && product === "源石碎片",
     )?.amountPerDay ?? 0) < 0,
   );
+
+  const mixedManufacture = calculateEfficiency(
+    {
+      layout: [{ type: "manufacture", level: 3 }],
+      plans: ["赤金", "中级作战记录"].map((product) => ({
+        duration: 720,
+        rooms: { manufacture: [{ operators: ["30%"], product }] },
+      })),
+    },
+    catalog,
+  );
+  assert.equal(mixedManufacture.dailyFacilities.length, 2);
+  for (const [product, expected] of [
+    ["赤金", 13.1],
+    ["中级作战记录", 5.24],
+  ]) {
+    const production = dailyFacilityProduction(
+      mixedManufacture,
+      "manufacture-1",
+      product,
+    );
+    const output = mixedManufacture.dailyOutputs.find(
+      (entry) => entry.product === product && entry.kind === "production",
+    );
+    assert.ok(output);
+    assert.ok(Math.abs(production.amountPerDay - expected) < 1e-9);
+    assert.ok(Math.abs(output.amountPerDay - expected) < 1e-9);
+    assert.equal(
+      resultPresentationSourceFacility(product, mixedManufacture),
+      "manufacture",
+    );
+  }
+
+  const mixedTrading = calculateEfficiency(
+    {
+      layout: [
+        { type: "trading", level: 3 },
+        { type: "trading", level: 3 },
+      ],
+      settings: { overflowMode: "zero" },
+      plans: [
+        { duration: 960, products: ["合成玉"] },
+        { duration: 1440, products: ["龙门币", "合成玉"] },
+        { duration: 480, products: ["Orundum"] },
+      ].map(({ duration, products }) => ({
+        duration,
+        rooms: {
+          trading: products.map((product) => ({ operators: ["24%"], product })),
+        },
+      })),
+    },
+    catalog,
+  );
+  assert.equal(mixedTrading.dailyFacilities.length, 3);
+  const firstOrundum = dailyFacilityProduction(
+    mixedTrading,
+    "trading-1",
+    "合成玉",
+  );
+  assert.equal(firstOrundum.baseAmountPerDay, 120);
+  assert.equal(firstOrundum.amountPerDay, 150);
+  assert.equal(
+    firstOrundum.effectiveAmountPerDay ?? firstOrundum.amountPerDay,
+    150,
+  );
+  assert.deepEqual(
+    firstOrundum.effectiveMaterialPerHour ?? firstOrundum.materialPerHour,
+    {
+      源石碎片: -0.625,
+    },
+  );
+  const lmd = dailyFacilityProduction(mixedTrading, "trading-1", "龙门币");
+  assert.deepEqual(Object.keys(lmd.materialPerHour), ["赤金"]);
+  assert.equal(lmd.orders[0].material, "赤金");
+  const secondOrundum = dailyFacilityProduction(
+    mixedTrading,
+    "trading-2",
+    "合成玉",
+  );
+  assert.equal(secondOrundum.amountPerDay, 150);
+  assert.ok(Math.abs(secondOrundum.effectiveAmountPerDay - 100) < 1e-9);
+  assert.ok(
+    Math.abs(secondOrundum.effectiveMaterialPerHour.源石碎片 * 24 + 10) < 1e-9,
+  );
+  assert.equal(
+    resultPresentationSourceFacility("源石碎片", mixedTrading),
+    undefined,
+  );
+
   const signedMaterialResult = calculateEfficiency(
     documentFor({ trading: ["温蒂"], manufacture: ["砾"] }),
     catalog,
