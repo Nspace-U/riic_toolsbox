@@ -77,7 +77,10 @@ const navigationItems: NavigationItem[] = [
 const route = useRoute();
 const router = useRouter();
 useInterfaceRadiusProvider();
-useBaseData();
+
+void router.isReady().then(() => {
+  if (route.name !== "review-todo") useBaseData();
+});
 
 const siderCollapsed = ref(false);
 const isMobile = ref(false);
@@ -85,8 +88,8 @@ const mobileMenuOpen = ref(false);
 const openNavigationKeys = ref<string[]>([]);
 
 const currentPath = computed(() => route.path);
-const currentPageTitle = computed(
-  () => findNavigationLabel(currentPath.value) ?? "基建工具箱",
+const currentPageTitle = computed(() =>
+  typeof route.meta.title === "string" ? route.meta.title : "基建工具箱",
 );
 const mainLayoutOffset = computed(() =>
   siderCollapsed.value || isMobile.value ? "0" : "200px",
@@ -99,23 +102,6 @@ const mainLayoutStyle = computed(() => ({
 const selectedNavigationKey = computed(() => {
   return currentPath.value;
 });
-
-function findNavigationLabel(path: string): string | undefined {
-  for (const item of navigationItems) {
-    if (item.key === path) {
-      return item.label;
-    }
-
-    const child = item.children?.find(
-      (navigationChild) => navigationChild.key === path,
-    );
-    if (child) {
-      return child.label;
-    }
-  }
-
-  return undefined;
-}
 
 function handleMenuClick(info: { key: string | number }): void {
   mobileMenuOpen.value = false;

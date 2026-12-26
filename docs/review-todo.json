@@ -1,0 +1,916 @@
+{
+  "revision": "599594d",
+  "issues": [
+    {
+      "name": "功能与预期",
+      "items": [
+        {
+          "id": "F01",
+          "priority": "高",
+          "area": "备份与存储",
+          "title": "无效备份能写入本地，刷新后模拟器仍然空白",
+          "verification": "浏览器复现",
+          "description": "准备含两张排班表的备份，把其中一张的 title 改成数字 123。页面提示“已导入 2 张排班表”，随后侧栏执行 title?.trim() 抛错，刷新后只剩导航，原来合法的表也无法从模拟器打开。测试中旧表仍在存储里。",
+          "suggestion": "共享校验没有检查这些文本字段。写入前校验 title、description 和队列名称、描述的类型，任一表无效就拒绝整包。对已保存的异常记录单独隔离，保留可恢复的原始数据。",
+          "locations": [
+            "src/utils/schedule.ts:917",
+            "src/utils/scheduleBackup.ts:49",
+            "src/pages/SimulatorPage.vue:5661",
+            "src/pages/SimulatorPage.vue:877",
+            "src/pages/ScheduleReferencePage.vue:464"
+          ],
+          "basis": "CONTEXT.md:191",
+          "sample": "输入 · 一张排班表的 document.title = 123\n提示 · 已导入 2 张排班表。\n存储 · [\"示例一\", \"合法追加\", 123]\n异常 · TypeError: t.document.title?.trim is not a function"
+        },
+        {
+          "id": "F02",
+          "priority": "高",
+          "area": "备份与存储",
+          "title": "存储空间不足仍提示导入成功，刷新后新增排班消失",
+          "verification": "浏览器复现",
+          "description": "在独立浏览器中将站点存储填至接近配额，导入两张有效排班。页面能选中新表并提示成功，存储里只有原表，刷新后新表消失。普通编辑也调用相同的保存函数。",
+          "suggestion": "persist 捕获写入异常后没有向调用方报告。让文档、当前选择、编辑偏好分别返回保存状态。失败时保留内存中的改动，明确提示尚未保存，提供重试与导出。",
+          "locations": [
+            "src/composables/useScheduleDocuments.ts:89",
+            "src/composables/useScheduleDocuments.ts:166",
+            "src/pages/SimulatorPage.vue:5661",
+            "src/pages/SimulatorPage.vue:5672",
+            "src/composables/useOperatorProgression.ts:185"
+          ],
+          "sample": "导入后选中了「合法追加」，实际存储中的标题列表为 [\"示例一\"]。\n刷新后当前表回到「示例一」。"
+        },
+        {
+          "id": "F03",
+          "priority": "高",
+          "area": "备份与存储",
+          "title": "两个标签页能相互覆盖已保存的修改",
+          "verification": "浏览器复现",
+          "description": "两个标签页同时打开同一排班。A 改标题并确认写入，B 只改描述。A 刷新时，新描述保留，标题退回旧值。当前选择变化也会把整个文档数组重新写一遍。",
+          "suggestion": "模块初始化时只读取一次快照。切表只保存 ID，文档写入前按 ID 和版本核对存储。监听 storage 事件同步未修改的表。同表发生冲突时保留两个版本或明确提示。",
+          "locations": [
+            "src/composables/useScheduleDocuments.ts:13",
+            "src/composables/useScheduleDocuments.ts:89",
+            "src/composables/useScheduleDocuments.ts:182",
+            "src/composables/useScheduleDocuments.ts:190"
+          ],
+          "sample": "A 写入　标题「A 标签页的独立改动」　描述为空\nB 写入　标题「示例一」　描述「B 标签页的描述」\nA 刷新　标题「示例一」"
+        },
+        {
+          "id": "F04",
+          "priority": "高",
+          "area": "排班模拟器",
+          "title": "复制、删除队列会错配菲亚梅塔互换目标",
+          "verification": "浏览器复现",
+          "description": "设 A、B、C 的目标为阿米娅、凯尔希、但书。删除 A 后 B 变成阿米娅，C 变成凯尔希。从原始三班另测，复制 A 后 B 变成但书，C 变空。MAA 序列化按新下标读旧目标。另一个入口把 A、空、C 切成直接模式再切回时会压缩空位。",
+          "suggestion": "增删复制队列时同步操作 fiammetta.queue。两种模式各保留一份配置，避免通过 filter(Boolean) 往返重排。增加中间空槽、删除首班、复制首班及导出后逐班比对的回归。",
+          "locations": [
+            "src/pages/SimulatorPage.vue:2357",
+            "src/pages/SimulatorPage.vue:2369",
+            "src/pages/SimulatorPage.vue:2702",
+            "src/adapters/maaSchedule.ts:278"
+          ],
+          "basis": "CONTEXT.md:107–108",
+          "sample": "原始　　A＝阿米娅　B＝凯尔希　C＝但书\n删除 A　B＝阿米娅　C＝凯尔希\n复制 A　A＝阿米娅　A 副本＝凯尔希　B＝但书　C＝空"
+        },
+        {
+          "id": "F05",
+          "priority": "高",
+          "area": "排班模拟器",
+          "title": "撤销后时间框显示旧值，删班后还能覆盖下一班",
+          "verification": "浏览器复现",
+          "description": "把 A 班开始时间从 00:00 改为 00:05，移开焦点后按 Ctrl+Z。存储回到 00:00，界面仍显示 00:05。删除 A 后，B 实际为 08:00–15:59，界面却显示 00:05–07:59。只改结束为 15:58 就把 B 写成 00:05–15:58。",
+          "suggestion": "已提交的输入草稿仍由“表 ID + 队列下标”索引并优先展示。只保留正在输入的未完成值。合法提交后清理，在撤销、重做、增删、复制时清除或同步重排草稿。",
+          "locations": [
+            "src/pages/SimulatorPage.vue:923",
+            "src/pages/SimulatorPage.vue:1951",
+            "src/pages/SimulatorPage.vue:4346",
+            "src/pages/SimulatorPage.vue:6926"
+          ],
+          "basis": "CONTEXT.md:95",
+          "sample": "撤销后 A　显示 00:05–07:59　保存 00:00–07:59\n删 A 后 B　显示 00:05–07:59　保存 08:00–15:59\n仅改 B 的结束时间为 15:58　 保存 00:05–15:58"
+        },
+        {
+          "id": "F06",
+          "priority": "高",
+          "area": "排班模拟器",
+          "title": "删除前面的设施会把无人机静默改派到另一种产物",
+          "verification": "浏览器复现",
+          "description": "三座制造站依次生产赤金、中级作战记录、源石碎片，换班后加速第二座。删除第一座后，剩下的是记录和碎片，drones.index 仍为 1，目标转成碎片。该下标仍合法，界面没有报错。",
+          "suggestion": "删除同类设施时同步重排每个队列的无人机目标。目标本身被删时清空配置或要求重新指定。在修改布局、撤销和 MAA 导出后核对目标产物与序号。",
+          "locations": [
+            "src/pages/SimulatorPage.vue:2274",
+            "src/pages/SimulatorPage.vue:2308",
+            "src/adapters/maaSchedule.ts:173"
+          ],
+          "basis": "CONTEXT.md:83–84",
+          "sample": "原始产物　[赤金, 中级作战记录, 源石碎片]　index = 1\n删除首站　[中级作战记录, 源石碎片]　　　 index = 1\n该队列的 order = \"post\"，目标从作战记录变成碎片。"
+        },
+        {
+          "id": "F07",
+          "priority": "高",
+          "area": "计算器",
+          "title": "组合和爆仓快速往返会串用配置，继续操作会覆盖原设置",
+          "verification": "浏览器复现",
+          "description": "先在组合页取消“合并相同内容”。切到爆仓页，在 JSON 返回前切回组合。标题是组合计算器，分组却变成可露希尔、合成玉等爆仓组。再切换显示头像，组合键下的 v5 配置被 v2 补丁覆盖。若爆仓请求失败，返回组合后仍显示爆仓错误，组列表为空。",
+          "suggestion": "两个路由复用同一个组件。进入新模式就使旧请求失效，提交响应时再核对 mode 与请求号，保存时校验当前配置所属模式。可只在计算器路由按模式重新建实例，避免全局路由重挂载。",
+          "locations": [
+            "src/router/index.ts:45",
+            "src/router/index.ts:63",
+            "src/App.vue:258",
+            "src/pages/BasicCalculatorPage.vue:496",
+            "src/pages/BasicCalculatorPage.vue:519",
+            "src/pages/BasicCalculatorPage.vue:544"
+          ],
+          "basis": "CONTEXT.md:173–176",
+          "sample": "同一存储键　riic-tools:basic-calculator:v6\n切换前　{\"version\":5,\"settings\":{\"mergeIdenticalRows\":false}}\n切换后再改头像　{\"version\":2,\"settings\":{\"avatar\":{\"showAvatar\":true}}}"
+        },
+        {
+          "id": "F08",
+          "priority": "高",
+          "area": "计算器",
+          "title": "组合设施降到 1 级，隐藏的另外两人仍参与计算",
+          "verification": "浏览器与计算验证",
+          "description": "把红云组从 3 级改为 1 级，打开 red-cloud-02。编辑器只剩红云一个槽，保存的排班仍有红云、酒神、Miss.Christine。组合效率仍为 85%，整站为 204%。同一份排班交给 validateSchedule 会报超过 1 个槽位上限。",
+          "suggestion": "改组等级会保留原 operators 数组。降级前列出受影响的行，允许取消或确认后按新容量调整常规槽、跑单槽和对应状态。保存和计算前统一校验，避免静默移除手动排班。",
+          "locations": [
+            "src/pages/BasicCalculatorPage.vue:2056",
+            "src/utils/basicCalculator.ts:737",
+            "src/utils/basicCalculator.ts:779",
+            "src/utils/basicCalculator.ts:826"
+          ],
+          "basis": "CONTEXT.md:173",
+          "sample": "red-cloud-02　manufacture.level = 1\noperators = [\"红云\", \"酒神\", \"Miss.Christine\"]\nvalidateSchedule → plans[0].rooms.manufacture[0].operators：超过该设施 1 个槽位上限"
+        },
+        {
+          "id": "F09",
+          "priority": "高",
+          "area": "计算器",
+          "title": "平均效率把空槽算作一人，又把重复百分比槽算作一人",
+          "verification": "计算验证 · 分母需明确",
+          "description": "红云、空槽、35% 得到合计 35%、平均 17.5%。红云、35%、35% 得到合计 70%、平均 70%。如果按实际搭档槽位取平均，两种情况下都应为 35%。紧凑放置红云、35% 时当前结果也是 35%。",
+          "suggestion": "计算参与人数时先排除空槽，然后按实际有效槽位数减掉核心槽。头像与名称的去重、百分比汇总只作用在展示层。",
+          "locations": [
+            "src/utils/basicCalculator.ts:533",
+            "src/utils/basicCalculator.ts:1004",
+            "src/utils/basicCalculator.ts:1049",
+            "src/utils/basicCalculator.ts:1393"
+          ],
+          "basis": "CONTEXT.md:183、196",
+          "sample": "[红云, 35%]　　　合计 35%　平均 35%\n[红云, 空, 35%]　合计 35%　平均 17.5%\n[红云, 35%, 35%] 合计 70%　平均 70%"
+        },
+        {
+          "id": "F10",
+          "priority": "中",
+          "area": "计算器",
+          "title": "合计模式下的效率排序仍按平均值",
+          "verification": "浏览器复现 · 排序规则待定",
+          "description": "组合计算器使用合计、24 小时效率降序时，红云组稀音 47.75% 排在酒神与 Miss.Christine 85% 之前。后者的平均值是 42.5%，与实际排序吻合。",
+          "suggestion": "排序键固定取 second。若排序跟随可见数值，合计模式取 first，平均模式取 second。两种同显时可让合计优先。若希望始终按平均效率比较，应在表头说明这一点。",
+          "locations": [
+            "src/pages/BasicCalculatorPage.vue:1075",
+            "src/pages/BasicCalculatorPage.vue:1124",
+            "src/pages/BasicCalculatorPage.vue:1162"
+          ],
+          "basis": "CONTEXT.md:183、189"
+        },
+        {
+          "id": "F11",
+          "priority": "中",
+          "area": "计算器",
+          "title": "孑核心组开启跑单后，第一跑单槽也被锁定",
+          "verification": "浏览器复现",
+          "description": "编辑精 0 孑组，开启跑单，依次选择三个跑单槽。第一槽没有名称输入层，第二、三槽各有一个。一级贸易站仅有的跑单槽也命中相同的锁定条件。",
+          "suggestion": "核心槽判断只比较设施、位置和槽位下标。补充常规槽条件，统一检查输入、粘贴、删除和拖放，同时保留常规核心槽锁定。",
+          "locations": [
+            "src/components/BasicCalculatorScheduleEditor.vue:490",
+            "src/components/BasicCalculatorScheduleEditor.vue:756",
+            "src/components/BasicCalculatorScheduleEditor.vue:977",
+            "src/components/BasicCalculatorScheduleEditor.vue:1890",
+            "src/pages/BasicCalculatorPage.vue:3105"
+          ],
+          "basis": "CONTEXT.md:173、175"
+        },
+        {
+          "id": "F12",
+          "priority": "高",
+          "area": "效率排名",
+          "title": "同一发电站排班在排名和模拟器相差 5 个百分点",
+          "verification": "计算验证",
+          "description": "用排名页生成的默认 243 排班调用公共效率包。30 级 CONFESS-47 配空构、30 级 GALLUS² 配作业平台，排名目标本人均为 15%，模拟器使用的计算路径均为 10%。这个差异指目标本人的技能贡献。",
+          "suggestion": "排名页单独把 same 改成 power。两条本地技能原文都写其他干员进驻发电站，发电站每间仅 1 槽，限定同一物理房间就无法触发额外 5%。建议在技能生成或人工覆盖层统一条件，保留公共 same 语义，并增加同输入跨页断言。",
+          "locations": [
+            "src/utils/efficiencyRanking.ts:172",
+            "src/utils/efficiencyRanking.ts:207",
+            "packages/riic-efficiency/data/operators/char_4188_confes.json:45",
+            "packages/riic-efficiency/data/operators/char_4227_gallus.json:45",
+            "packages/riic-efficiency/src/utils/efficiency/calculate.ts:558",
+            "public/assets/gamedata/latest/excel/building_data.json:4634",
+            "public/assets/gamedata/latest/excel/building_data.json:5192"
+          ],
+          "basis": "CONTEXT.md:28、180",
+          "sample": "默认 243 布局，目标干员精 0、等级 30\n[CONFESS-47] [空构]　　 [空]　排名 15%　公共计算 10%\n[GALLUS²]　　[作业平台] [空]　排名 15%　公共计算 10%"
+        },
+        {
+          "id": "F13",
+          "priority": "高",
+          "area": "效率排名",
+          "title": "闪击点“恢复此行默认”会清空中枢支援",
+          "verification": "浏览器复现",
+          "description": "办公室中精 2 闪击有 45% 和 40% 两行。编辑 45% 的情报储备行，备注框混入两种基建点。点“恢复此行默认”后，灰烬和彩虹小队从中枢消失，保存后该行变成 20%，另一行仍是 40%。",
+          "suggestion": "编辑草稿重新枚举字段，漏掉 basePointScenarios。复用行的完整场景信息，只剔除临时计算结果。默认行打开、恢复、保存前后的支援、效率、备注应一致。",
+          "locations": [
+            "src/pages/EfficiencyRankingPage.vue:602",
+            "src/pages/EfficiencyRankingPage.vue:622",
+            "src/pages/EfficiencyRankingPage.vue:644",
+            "src/utils/efficiencyRanking.ts:725"
+          ],
+          "basis": "CONTEXT.md:45"
+        },
+        {
+          "id": "F14",
+          "priority": "高",
+          "area": "排班表参考",
+          "title": "直接打开参考页可能把未加载完的排班缓存成成品",
+          "verification": "浏览器复现",
+          "description": "延迟 character_table.json，直接访问排班表参考。测试表有中枢、贸易、制造、发电四处排班。数据到齐后，隐藏模拟器已算出结果，参考图仍只有 1 个图片节点、0 张资源卡，还出现问号。同表从已就绪的模拟器进入有 23 个图片节点、4 张资源卡。",
+          "suggestion": "IntersectionObserver 在 nextTick 后便开始渲染。把基础数据、效率目录和对应文档的结果就绪纳入生成条件。加载失败可重试，不缓存半成品。无需等待全站预载。",
+          "locations": [
+            "src/pages/ScheduleReferencePage.vue:257",
+            "src/pages/ScheduleReferencePage.vue:344",
+            "src/pages/SimulatorPage.vue:4586",
+            "src/pages/SimulatorPage.vue:5989",
+            "src/utils/simulator/exportImage.ts:1146"
+          ],
+          "basis": "CONTEXT.md:111、149"
+        },
+        {
+          "id": "F15",
+          "priority": "中",
+          "area": "排班表参考",
+          "title": "全局显示设置改变，已缓存的参考图不更新",
+          "verification": "浏览器复现",
+          "description": "先看参考图，去通用设置把结果产物数值从点数改成原始数值，再返回。隐藏模拟器显示 27.2 个赤金，图里仍为 13600。切换“显示资源详情”再恢复后才变成 27.2。两者代表相同产量。",
+          "suggestion": "缓存版本只包含排班更新时间和三个出图开关。增加影响预览的全局设置版本，覆盖资源显示、理智、练度和设施颜色，保留逐表失效机制。",
+          "locations": [
+            "src/pages/ScheduleReferencePage.vue:72",
+            "src/pages/ScheduleReferencePage.vue:386",
+            "src/utils/simulator/scheduleReferencePreviewCache.ts:10",
+            "src/pages/SimulatorPage.vue:1305"
+          ],
+          "basis": "CONTEXT.md:74、113、149"
+        },
+        {
+          "id": "F16",
+          "priority": "高",
+          "area": "头像生成器",
+          "title": "生成失败后可把上一名干员的头像下载成新名字",
+          "verification": "浏览器复现",
+          "description": "整合模式先导出 Lancet-2，再模拟阿米娅头像请求失败。页面提示读取失败，但下载仍可点击。Lancet-2-精0.png 和 阿米娅-精0.png 都是 54346 字节，内容逐字节相同。复制图片也使用这条取图路径。",
+          "suggestion": "参数变化时立即使旧图失效，或给缓存附上干员 ID、精英阶段和参数版本。生成中和失败时阻止导出旧图，导出文件名与图片取自同一次参数快照。",
+          "locations": [
+            "src/pages/AvatarGeneratorPage.vue:203",
+            "src/pages/AvatarGeneratorPage.vue:250",
+            "src/pages/AvatarGeneratorPage.vue:266",
+            "src/pages/AvatarGeneratorPage.vue:539"
+          ]
+        },
+        {
+          "id": "F17",
+          "priority": "中",
+          "area": "通用设置",
+          "title": "刚导入的部分练度档案，缺失干员点档位没反应",
+          "verification": "浏览器复现",
+          "description": "导入只含阿米娅的合法档案，打开“显示未拥有干员”，找到能天使并点击精 2。卡片仍是“—”，存储仍只有一条记录。刷新后同样点击能设成精 2 · 1级，刷新期间却触发 440 次整份档案的写入。",
+          "suggestion": "仅监听基础数据就绪，切换或新导入档案时没有补项，updateEntry 遇到缺项直接返回。推荐首次编辑时惰性创建条目，或按档案 ID 批量补齐、一次保存，同时保留导入时的重置语义。",
+          "locations": [
+            "src/pages/SettingsPage.vue:335",
+            "src/pages/SettingsPage.vue:419",
+            "src/pages/SettingsPage.vue:486",
+            "src/pages/SettingsPage.vue:722",
+            "src/composables/useOperatorProgression.ts:280",
+            "src/composables/useOperatorProgression.ts:295"
+          ],
+          "basis": "CONTEXT.md:129、139",
+          "sample": "刚导入时　1 条记录，能天使条目缺失\n点精 2 后　1 条记录，能天使条目仍缺失\n重新载入　441 条记录，本次载入整份写入 440 次\n再点精 2　能天使已拥有，精 2 · 1级"
+        },
+        {
+          "id": "F18",
+          "priority": "高",
+          "area": "排班模拟器",
+          "title": "百分比映射漏掉跳过换班继承的在岗干员",
+          "verification": "计算与序列化验证",
+          "description": "第一班中级作战记录站放 35% 并设心情 24。第二班此站 skip，中枢安排断罪者。第一班映射成断罪者，映射问题列表为空，MAA 序列化成功。按继承规则解析后，第二班的心情记录中断罪者同时在中枢和制造站。",
+          "suggestion": "按实际生效排班检查占用。选候选人时考虑继承该槽的后续队列，至少在导出前检查映射并展开继承后的同班重复，保留原始 skip 结构。",
+          "locations": [
+            "packages/riic-efficiency/src/utils/specialOperatorMappings.ts:59",
+            "packages/riic-efficiency/src/utils/specialOperatorMappings.ts:100",
+            "packages/riic-efficiency/src/utils/schedule.ts:1244",
+            "src/adapters/maaSchedule.ts:238"
+          ],
+          "basis": "CONTEXT.md:217",
+          "sample": "第一班制造站　中级作战记录，35%，心情 24\n第二班制造站　skip = true，控制中枢为断罪者\n映射检查　issues = []\n实际生效　[断罪者, control] 和 [断罪者, manufacture]"
+        },
+        {
+          "id": "F19",
+          "priority": "中",
+          "area": "效率包",
+          "title": "跨午夜单队列可能被当成一分钟，还能绕过全天校验",
+          "verification": "计算验证",
+          "description": "单队列 23:59–02:00 被拆成两段，函数返回 1 分钟。起点换成 23:58 就返回 1440 分钟。08:00–次日 07:59 覆盖全天却没有错误，而 00:00–23:59 会报错。",
+          "suggestion": "一分钟判断只比较了首段起止，全天判断只覆盖单段。按完整区间的首尾判断起止相同，合并区间后检查是否覆盖全天。其他时长继续服从项目的循环规则。",
+          "locations": [
+            "packages/riic-efficiency/src/utils/schedule.ts:178",
+            "packages/riic-efficiency/src/utils/schedule.ts:228",
+            "src/pages/SimulatorPage.vue:1979"
+          ],
+          "basis": "CONTEXT.md:95",
+          "sample": "23:58–02:00　1440 分钟\n23:59–02:00　1 分钟\n08:00–07:59　1440 分钟，未报错\n00:00–23:59　报错，单队列不能表示全天"
+        },
+        {
+          "id": "F20",
+          "priority": "中",
+          "area": "无人机",
+          "title": "无有效加速目标时，隐藏了无人机卡片却仍计入总理智",
+          "verification": "浏览器与计算验证",
+          "description": "单班 12 小时，发电站放 20%，加速目标为 Dualchip 制造站。MAA 结果 enabled=false 且提示 noProduction。页面唯一产出卡显示信用贡献 27.79 理智，总理智却为 42.79。差的 15 是仍计入的 300 架无人机。",
+          "suggestion": "卡片按结果对象是否存在隐藏，理智按 enabled 判断是否消耗无人机。建议两处都按 enabled 处理。目标无效且未消耗时，仍显示无人机及其理智贡献，并保留原警告。",
+          "locations": [
+            "packages/riic-efficiency/src/utils/efficiency/calculate.ts:5601",
+            "packages/riic-efficiency/src/utils/efficiency/calculate.ts:5822",
+            "packages/riic-efficiency/src/utils/efficiency/calculate.ts:5834",
+            "packages/riic-efficiency/src/utils/resultPresentation.ts:307"
+          ],
+          "basis": "CONTEXT.md:84–85、94"
+        },
+        {
+          "id": "F21",
+          "priority": "中",
+          "area": "无人机",
+          "title": "开启爆仓截断后，每日产出和全天加速显示两套无人机数量",
+          "verification": "浏览器与计算验证 · 口径待定",
+          "description": "单班 24 小时，发电站放 20%，制造站生产赤金。开启爆仓后截断计算，每日产出为 250 架，全天加速仍写 300 架、15 小时。按可用的 250 架折算为 12.5 小时。",
+          "suggestion": "模拟器计算全天场景时取 amountPerDay。若该场景表示可用库存，优先采用 effectiveAmountPerDay。若产品希望展示未截断的理论上限，建议明确标注。此项需要确认展示口径。",
+          "locations": [
+            "src/pages/SimulatorPage.vue:1279",
+            "src/pages/SimulatorPage.vue:7732",
+            "packages/riic-efficiency/src/utils/efficiency/aggregate.ts:273",
+            "packages/riic-efficiency/src/utils/resultDisplay.ts:545"
+          ],
+          "basis": "CONTEXT.md:80、89"
+        },
+        {
+          "id": "F22",
+          "priority": "中",
+          "area": "效率包",
+          "title": "同一房间换产物时，按设施汇总会把两种产量相加",
+          "verification": "计算验证",
+          "description": "同一制造站两班各 12 小时，均放 30%，先生产赤金，再生产中级作战记录。dailyOutputs 正确分列为 13.1、5.24，dailyFacilities 却返回 18.34 赤金。作战记录查不到来源设施，影响按设施取色和读取该字段的调用方。",
+          "suggestion": "汇总只按设施 ID 匹配，标签取第一种产物。保留设施级结果时另按产物分组，或让混产设施明确返回独立产物明细。页面查询来源可先覆盖所有队列。顶部产出总数在此例中正确。",
+          "locations": [
+            "packages/riic-efficiency/src/utils/efficiency/aggregate.ts:30",
+            "packages/riic-efficiency/src/utils/efficiency/aggregate.ts:49",
+            "packages/riic-efficiency/src/utils/efficiency/aggregate.ts:117",
+            "src/pages/SimulatorPage.vue:1219"
+          ],
+          "basis": "CONTEXT.md:79、204",
+          "sample": "dailyOutputs　　赤金 13.1　中级作战记录 5.24\ndailyFacilities　赤金 18.34\n按作战记录查找来源设施　undefined"
+        },
+        {
+          "id": "F23",
+          "priority": "中",
+          "area": "效率包",
+          "title": "资源价值缺少键时，接口会把不完整的总理智标成完整",
+          "verification": "计算验证",
+          "description": "用默认理智参数调用 calculateSanityResult({固源岩: -1}, values)，得到 total=0、complete=true、missing=[]。显式传入 materials 中固源岩为 null 才报告缺价。当前网页正常载入材料表时会提供固源岩和装置，直接调用效率包、输入缺键时更容易遇到。",
+          "suggestion": "同时遍历有实际流量的资源键和已有计价定义。缺失、null 都报告未定价，保留合法的显式 0 值。需要覆盖无材料表、空表、缺一项及显式零值。用显式 null 补充固源岩，并在测试样例中补齐 dormitoryRecoveries 后，原来 191 行结果快照全部通过。",
+          "locations": [
+            "packages/riic-efficiency/src/utils/sanity.ts:206",
+            "packages/riic-efficiency/src/utils/sanity.ts:225",
+            "src/composables/useSanitySettings.ts:199",
+            "scripts/sanity-regression.mjs:80",
+            "scripts/result-display-regression.mjs:372"
+          ],
+          "basis": "CONTEXT.md:164",
+          "sample": "amounts = { 固源岩: -1 }\n无材料价格表　　total = 0　complete = true　 missing = []\n显式标记缺价　　total = 0　complete = false　missing = [\"固源岩\"]"
+        },
+        {
+          "id": "F24",
+          "priority": "中",
+          "area": "通用设置",
+          "title": "清除本地数据会同时清掉同源其他应用的存储",
+          "verification": "浏览器复现 · 取决于部署",
+          "description": "在隔离测试站点写入一个与工具箱无关的 other-app:preferences 键。确认“清除本地数据”后该键也消失。确认文案限定“本应用”，实际执行 localStorage.clear()。独占域名时影响有限，同域不同路径并存时可能误删。",
+          "suggestion": "历史决定明确选用了 clear()。若允许共享域名，建议按 riic-tools: 前缀或键清单删除，保留站点其他数据。若必须清空整个来源，应把实际范围写进确认文案。",
+          "locations": [
+            "src/pages/SettingsPage.vue:516",
+            "src/pages/SettingsPage.vue:1882"
+          ],
+          "basis": "docs/decision-log.md:150–154"
+        },
+        {
+          "id": "F25",
+          "priority": "高",
+          "area": "排班表参考",
+          "title": "预览返回太晚，会把刚打开的排班切回旧表",
+          "verification": "浏览器复现",
+          "description": "当前表为 A。进入参考页，暂缓 B 的阿米娅头像响应，在生成 B 的预览期间点击排班 C。编辑器和当前表 ID 均已切到 C。图片返回后，地址仍是 /simulator?scheduleId=three，编辑器和存储却切回 A。此时修改标题，保存的确实是 A，C 没有变化。",
+          "suggestion": "隐藏模拟器借用全局当前表，生成结束时在 finally 中恢复旧 ID，页面卸载也不会取消这次恢复。让预览独立接收文档快照，不改当前表。过渡修复可让预览持有请求号，用户主动选表或离开参考页就取消恢复，覆盖用户点开 B 本身的场景。",
+          "locations": [
+            "src/pages/SimulatorPage.vue:5996",
+            "src/pages/SimulatorPage.vue:6001",
+            "src/pages/SimulatorPage.vue:6016",
+            "src/pages/SimulatorPage.vue:6236",
+            "src/pages/ScheduleReferencePage.vue:414",
+            "src/composables/useScheduleDocuments.ts:182"
+          ],
+          "basis": "CONTEXT.md:149",
+          "sample": "时点　　　　　　　路由参数　　选中 ID　　编辑器标题\n点击 C 后　　　　 three　　　 three　　　排班 C\nB 的头像返回后　　three　　　 one　　　　排班 A\n随后改标题并读取存储　[[\"one\",\"临时编辑\"],[\"two\",\"排班 B\"],[\"three\",\"排班 C\"]]"
+        }
+      ]
+    },
+    {
+      "name": "界面与交互",
+      "items": [
+        {
+          "id": "S01",
+          "priority": "中",
+          "area": "移动布局",
+          "title": "组合、效率、爆仓和排名四页的表单撑宽整页",
+          "verification": "浏览器复现 · 临时样式验证",
+          "description": "以 360px 宽访问，组合计算器的页面实际宽 441px，效率和爆仓各 384px，效率排名 375px。组合页在 390px 仍宽 441px。超宽源头包括头像选项、效率显示与基础效率加值表单。表格本身可以横向滚动，页面外框应保持在屏幕内。",
+          "suggestion": "600px 以下让设置表单项占满可用宽度，允许子项收缩，给选项组启用 wrap 并保留行间距。保留表格内部滚动。在浏览器临时应用样式后，四页在 320、360、390、768px 的 16 组页面宽度均等于视口。",
+          "locations": [
+            "src/pages/BasicCalculatorPage.vue:2251",
+            "src/pages/BasicCalculatorPage.vue:2306",
+            "src/pages/BasicCalculatorPage.vue:2362",
+            "src/pages/BasicCalculatorPage.vue:3350",
+            "src/pages/EfficiencyRankingPage.vue:973",
+            "src/pages/EfficiencyRankingPage.vue:1317"
+          ],
+          "basis": "CONTEXT.md:178、184"
+        },
+        {
+          "id": "S02",
+          "priority": "中",
+          "area": "移动布局",
+          "title": "通用设置的设施颜色在小屏上看不全",
+          "verification": "浏览器复现 · 临时样式验证",
+          "description": "360px 下仍强制两列，设施名称逐字竖排。控制中枢的 #005752 需要 54px，实际输入区域只剩 21px，用户只能看到色值的一部分，右侧控件也被挤压。",
+          "suggestion": "小屏改为单列，或按每项的最小内容宽度自动决定列数。为色值与重置操作留出空间。隔离页面临时改为一列后，输入区域为 72px，完整色值可见。",
+          "locations": [
+            "src/pages/styles/settings.css:325",
+            "src/pages/styles/settings.css:331",
+            "src/pages/styles/settings.css:373",
+            "src/pages/styles/settings.css:527"
+          ],
+          "basis": "CONTEXT.md:162"
+        },
+        {
+          "id": "S03",
+          "priority": "中",
+          "area": "移动布局",
+          "title": "技能一览滚动后只剩约 175px 阅读区",
+          "verification": "浏览器复现",
+          "description": "360 × 740px 窗口里，移动端筛选面板距顶部 72px，自身约高 493px。向下滚动时，排序、全部设施和四个复选项都跟着固定，一张技能卡需要分几次阅读。",
+          "suggestion": "小屏仅固定搜索和已选条件摘要，设施、排序与更多选项允许展开，筛选值一直保留。可先测试取消整块吸顶的低成本方案。",
+          "locations": [
+            "src/pages/OperatorSkillsPage.vue:342",
+            "src/pages/OperatorSkillsPage.vue:390",
+            "src/pages/styles/operator-skills.css:39",
+            "src/pages/styles/operator-skills.css:143"
+          ]
+        },
+        {
+          "id": "S04",
+          "priority": "中",
+          "area": "颜色与可读性",
+          "title": "设施按钮选中时，黄底白字很难阅读",
+          "verification": "浏览器与对比度计算",
+          "description": "技能一览和练度筛选都把选中文字固定成白色。按默认背景测算，制造站对比度为 1.39∶1，加工站 1.30∶1，发电站 2.15∶1，回收站 1.90∶1，宿舍 2.01∶1。都低于普通正文常用的 4.5∶1 参考值。自选更浅的颜色会进一步降低可读性。",
+          "suggestion": "共用设施选择按钮。保留设施色，按背景明暗选用深色或白色文字。按钮和内部 span 都写死了白色，需同步调整 color 与 -webkit-text-fill-color。黄底改用深色文字的临时对照见图。",
+          "locations": [
+            "src/utils/schedule.ts:28",
+            "src/pages/OperatorSkillsPage.vue:129",
+            "src/pages/SettingsPage.vue:403",
+            "src/pages/styles/operator-skills.css:94",
+            "src/pages/styles/settings.css:200",
+            "src/pages/styles/operator-skills.css:103",
+            "src/pages/styles/settings.css:209"
+          ],
+          "basis": "CONTEXT.md:137、162"
+        },
+        {
+          "id": "S05",
+          "priority": "中",
+          "area": "表格与交互",
+          "title": "效率排名的备注换行和对齐样式被覆盖",
+          "verification": "浏览器与样式核对",
+          "description": "效率排名给名称和备注指定了起始对齐，也给备注写了保留换行的规则。更具体的表格 td 选择器却赢得优先级。桌面和 360px 下，备注计算样式均为 center / nowrap，多行备注显示为一行。基础计算器已有更具体的备注列规则。",
+          "suggestion": "统一两页表格基础样式，用较低优先级定义默认单元格，名称和备注分别覆盖。用两行手写备注回放，确认显式换行保留且不自动折行。",
+          "locations": [
+            "src/pages/EfficiencyRankingPage.vue:1224",
+            "src/pages/EfficiencyRankingPage.vue:1372",
+            "src/pages/EfficiencyRankingPage.vue:1397",
+            "src/pages/EfficiencyRankingPage.vue:1420",
+            "src/pages/BasicCalculatorPage.vue:3249"
+          ],
+          "basis": "CONTEXT.md:178、184"
+        },
+        {
+          "id": "S06",
+          "priority": "中",
+          "area": "表格与交互",
+          "title": "触屏浏览表格时编辑入口默认透明",
+          "verification": "样式核对",
+          "description": "基础计算器与效率排名都先把行操作区设为 opacity 0，只在悬停或行内获得焦点后显示。没有鼠标悬停时难以发现编辑位置。透明按钮仍能命中点击。",
+          "suggestion": "让无悬停或粗指针设备始终能看见操作按钮。桌面保留 hover 和 focus-within。用触屏首次操作、键盘 Tab 和行合并状态分别验收。",
+          "locations": [
+            "src/pages/BasicCalculatorPage.vue:3298",
+            "src/pages/BasicCalculatorPage.vue:3328",
+            "src/pages/EfficiencyRankingPage.vue:1433",
+            "src/pages/EfficiencyRankingPage.vue:1441"
+          ],
+          "basis": "CONTEXT.md:178"
+        },
+        {
+          "id": "S07",
+          "priority": "低",
+          "area": "界面一致性",
+          "title": "技能生成器的颜色输入框没有跟随全局圆角",
+          "verification": "浏览器复现",
+          "description": "将界面圆角设为 0% 和 200%，生成器面板分别为 0 和 12px，颜色输入框两次均为 6px。生成卡片仍为直角，符合图片独立样式要求。",
+          "suggestion": "仅让控制面板内的 input[type=color] 使用现有 --ui-radius-scale。保留出图 DOM、结果卡片和预览原有例外。圆角回归增加控件和图片分别断言。",
+          "locations": [
+            "src/pages/styles/skill-generator.css:67",
+            "src/pages/styles/skill-generator.css:72",
+            "src/pages/SkillGeneratorPage.vue:519"
+          ],
+          "basis": "CONTEXT.md:161"
+        },
+        {
+          "id": "S08",
+          "priority": "低",
+          "area": "界面一致性",
+          "title": "同级标题字号和工具箱的移动副标题不一致",
+          "verification": "浏览器与样式核对",
+          "description": "桌面下，组合、效率、爆仓标题实测 28px，效率排名 20px，模拟器等通用页头 24px。手机宽度下通用标题缩到 21px，前两类仍为 28px 和 20px。工具箱覆盖共享间距为 3px，并在手机上继续用 13px 副标题，其他共用页头为 4px 和 12px。",
+          "suggestion": "先统一同属计算器样式的字号、行高和间距。若要保留差异，明确成两个页头样式。工具箱可以移除重复定义，直接使用共享规则。",
+          "locations": [
+            "src/pages/BasicCalculatorPage.vue:2216",
+            "src/pages/BasicCalculatorPage.vue:3191",
+            "src/pages/EfficiencyRankingPage.vue:951",
+            "src/pages/EfficiencyRankingPage.vue:1342",
+            "src/pages/ToolboxPage.vue:95",
+            "src/assets/page-layout.css:13",
+            "src/assets/page-layout.css:49"
+          ],
+          "basis": "CONTEXT.md:178"
+        },
+        {
+          "id": "S09",
+          "priority": "低",
+          "area": "导航",
+          "title": "工具箱总览缺少菜单入口，失效链接只留空白页",
+          "verification": "浏览器复现 · 体验建议",
+          "description": "从模拟器点击工具箱分组标题只会展开子菜单，里面是头像与技能生成器。直接访问 /toolbox 又有独立总览。访问不存在的路径时，应用外壳正常，内容区为空。",
+          "suggestion": "保留分组折叠。如需展示总览，可以加“全部工具”子项，否则明确该路由是否继续维护。增加兜底页，提示链接已失效并给出返回模拟器或导航的入口。",
+          "locations": [
+            "src/App.vue:62",
+            "src/App.vue:204",
+            "src/App.vue:293",
+            "src/router/index.ts:76",
+            "src/router/index.ts:99",
+            "src/pages/ToolboxPage.vue:34"
+          ],
+          "basis": "CONTEXT.md:148"
+        }
+      ]
+    },
+    {
+      "name": "性能与维护",
+      "items": [
+        {
+          "id": "M01",
+          "priority": "高",
+          "area": "加载性能",
+          "title": "无图页面也预载 1,392 张图片，单张慢图能卡住技能一览",
+          "verification": "浏览器与请求记录",
+          "description": "全新浏览器直接访问 /toolbox，DOM 中没有 img，仍请求了 849 张头像、543 张技能图标。共观察到 1,400 个 /assets/ 响应，响应体合计约 52.55 MB，包含 JS、CSS 和 JSON。在技能一览暂缓第一批一张无关头像后，图片请求停在 4 个。搜索能天使已有 4 名干员、7 条技能，卡片仍为 0。放行后显示 4 张卡。",
+          "suggestion": "先让基础数据就绪的列表立即渲染，图片使用占位和失败回退。优先请求首屏与当前选择，其他图片按需加载或空闲预取，单张超时不要阻塞下一批。下载图片时仍需校验实际使用的资源。",
+          "locations": [
+            "src/App.vue:80",
+            "src/composables/useBaseData.ts:137",
+            "src/composables/useBaseData.ts:174",
+            "src/utils/preloadBaseDataAssets.ts:30",
+            "src/utils/preloadBaseDataAssets.ts:130",
+            "src/pages/OperatorSkillsPage.vue:409",
+            "src/pages/OperatorSkillsPage.vue:414"
+          ],
+          "basis": "CONTEXT.md:111、117"
+        },
+        {
+          "id": "M02",
+          "priority": "中",
+          "area": "加载性能",
+          "title": "首屏一起引入所有页面和效率数据",
+          "verification": "构建产物与代码核对",
+          "description": "生产主脚本 2,335.47 kB，gzip 约 678.14 kB，Vite 提示分块过大。路由直接导入全部页面，入口全量安装 Ant Design Vue，效率数据适配器也有 eager 导入。体积是主脚本合计，不能按这几个来源直接归因。",
+          "suggestion": "先按路由动态导入模拟器、计算器和两个生成器。再根据构建产物拆分术语与整份干员目录，评估组件按需加载。分别测工具箱首次访问、直接打开模拟器和首次切页。",
+          "locations": [
+            "src/router/index.ts:4",
+            "src/main.ts:3",
+            "src/main.ts:9",
+            "src/adapters/riicEfficiencyData.ts:14",
+            "src/composables/useBaseData.ts:105"
+          ],
+          "basis": "CONTEXT.md:78"
+        },
+        {
+          "id": "M03",
+          "priority": "中",
+          "area": "计算性能",
+          "title": "切换备注列触发 103 行重算，切页还会重复读取默认配置",
+          "verification": "浏览器与 Worker 消息记录",
+          "description": "基础数据就绪后从工具箱进入组合计算器，观察到两次 basic-calculator.json 请求。仅切换一组备注列可见性，仍发送 103 行计算消息，按 JSON 序列化约 314 KB，其中目录约 290 KB。排名首次计算消息含 507 项，按同一口径约 1.72 MB。此处测量消息内容规模，浏览器实际使用结构化克隆。",
+          "suggestion": "默认配置加载只保留一个触发点，合并同模式进行中的请求。显示字段从计算依赖中剔除，先保证备注显隐不重算。每个版本的目录只发给 Worker 一次，行修改只重算依赖变化的行，全局参数变化仍应全量计算。",
+          "locations": [
+            "src/pages/BasicCalculatorPage.vue:572",
+            "src/pages/BasicCalculatorPage.vue:599",
+            "src/pages/BasicCalculatorPage.vue:608",
+            "src/pages/BasicCalculatorPage.vue:653",
+            "src/workers/basicCalculatorWorker.ts:17",
+            "src/pages/EfficiencyRankingPage.vue:864",
+            "src/pages/EfficiencyRankingPage.vue:891"
+          ],
+          "basis": "CONTEXT.md:181、185",
+          "sample": "操作　　　　　　　　行数　　 消息大小　　　其中目录\n进入组合计算器　　　103　　 314,448 B　　 290,003 B\n仅切换备注可见性　　103　　 314,441 B　　 290,003 B\n进入效率排名　　　　507　 1,715,217 B　　 290,003 B"
+        },
+        {
+          "id": "M04",
+          "priority": "中",
+          "area": "共享规则",
+          "title": "宿主和效率包各维护一份排班校验与继承逻辑",
+          "verification": "语法树比对",
+          "description": "对两份 schedule.ts 中同名函数的函数体做逐字比较。至少 6 行且完全相同的有 21 对，每份共 474 行，涉及槽位、计划校验、重复干员、跳过继承等。另有 parseLayoutText、validateSettings 等已出现实现差异。差异本身仍需按职责判断。",
+          "suggestion": "先用同一批合法和非法文档锁定两端行为，再把纯排班结构、校验和继承规则放入效率包公共接口。宿主保留颜色、外部格式转换和界面默认值。优先统一备份校验与映射涉及的路径，避免重复修两处。",
+          "locations": [
+            "src/utils/schedule.ts:425",
+            "packages/riic-efficiency/src/utils/schedule.ts:665",
+            "src/utils/schedule.ts:745",
+            "packages/riic-efficiency/src/utils/schedule.ts:985",
+            "src/utils/schedule.ts:1004",
+            "packages/riic-efficiency/src/utils/schedule.ts:1244",
+            "src/utils/schedule.ts:603",
+            "packages/riic-efficiency/src/utils/schedule.ts:843"
+          ],
+          "basis": "CONTEXT.md:44、191、217"
+        },
+        {
+          "id": "M05",
+          "priority": "中",
+          "area": "职责划分",
+          "title": "队列、草稿、导出和预览共用可变状态，容易漏改关联数据",
+          "verification": "代码结构与复现交叉核对",
+          "description": "SimulatorPage.vue 约 8,300 行。同一动作要顾及主文档、按下标索引的目标、输入草稿、历史和预览。F04、F05、F06 及 F25 已分别复现遗漏或覆盖。",
+          "suggestion": "先提取队列增删复制与设施删除的纯函数，在一次变更中维护关联下标。时间草稿和撤销生命周期放在一起。预览只读文档快照。每次提取前固定一个可复现用例，优先降低改动时要同时跟踪的状态数量。",
+          "locations": [
+            "src/pages/SimulatorPage.vue:923",
+            "src/pages/SimulatorPage.vue:2274",
+            "src/pages/SimulatorPage.vue:2357",
+            "src/pages/SimulatorPage.vue:4346",
+            "src/pages/SimulatorPage.vue:5989"
+          ],
+          "basis": "CONTEXT.md:83、95、107、149"
+        },
+        {
+          "id": "M06",
+          "priority": "中",
+          "area": "共享规则",
+          "title": "宿舍恢复速度和来源明细分别筛选生效技能",
+          "verification": "静态审阅 · 维护风险",
+          "description": "约 5,900 行的  calculate.ts 里，dormitoryRecoveryContributionsForSubject 和 dormitoryRecoveryRate 分别处理固定恢复、技能适用条件、候选与分类。规则修改容易只更新速度或明细其中一端。本次没有据此认定现有宿舍数值算错。",
+          "suggestion": "提取一次候选判定，速度和明细各自消费相同的判定结果。保留只取总值的轻量路径。用固定恢复、同组取最高、阈值、多人最低心情并列和指定对象增益做对照。",
+          "locations": [
+            "packages/riic-efficiency/src/utils/efficiency/calculate.ts:2564",
+            "packages/riic-efficiency/src/utils/efficiency/calculate.ts:2607",
+            "packages/riic-efficiency/src/utils/efficiency/calculate.ts:2676",
+            "packages/riic-efficiency/src/utils/efficiency/calculate.ts:2718"
+          ],
+          "basis": "CONTEXT.md:168"
+        },
+        {
+          "id": "M07",
+          "priority": "中",
+          "area": "资源同步",
+          "title": "同步中断可能让本地快照混入不同批次的数据",
+          "verification": "静态审阅 · 未执行远端同步",
+          "description": "两个同步脚本都在图片下载完成前逐个覆盖表格，最后才写元数据。若新表落盘后图片拉取、校验或最后写入失败，会留下已更新的表格与原元数据。Torappu 脚本会拦截既有干员消失，game-resource 入口没有同等检查。",
+          "suggestion": "抽出共享的快照检查和发布步骤，保留 Torappu、Kengxxiao 与 game-resource 三个来源。先在临时目录准备本轮文件并校验，再替换受管文件，失败时可回到上一轮。区分必需资源、允许缺图和人工维护内容。",
+          "locations": [
+            "scripts/sync-torappu.mjs:421",
+            "scripts/sync-torappu.mjs:441",
+            "scripts/sync-torappu.mjs:499",
+            "scripts/sync-torappu.mjs:524",
+            "scripts/sync-game-resource.mjs:390",
+            "scripts/sync-game-resource.mjs:411",
+            "scripts/sync-game-resource.mjs:450",
+            "scripts/sync-game-resource.mjs:480"
+          ],
+          "basis": "CONTEXT.md:204"
+        },
+        {
+          "id": "M08",
+          "priority": "低",
+          "area": "仓库规范",
+          "title": "类型书写和具名函数风格没有被现有 lint 覆盖",
+          "verification": "语法树抽查与统计",
+          "description": "在 src 和效率包 src 的 Vue 脚本及 TypeScript 中，410 个函数声明显式写了 void 返回类型，20 个具名函数至少一个参数未写类型，含默认参数。另有 15 个返回值函数未显式注明返回类型，26 个变量直接绑定箭头函数。各组可能重叠。生成脚本还有存量注释。",
+          "suggestion": "按 AGENTS.md 的项目约定，有返回值时写类型，返回 void 时省略，具名函数优先使用 function。先处理常修改的模块，避免大范围纯样式改动影响业务审查。箭头函数属于偏好，类型可推断也不等于运行时错误。",
+          "locations": [
+            "src/App.vue:120",
+            "src/composables/useOperatorProgression.ts:219",
+            "src/composables/useBasePointDisplaySettings.ts:80",
+            "src/composables/useScheduleDocuments.ts:278",
+            "src/adapters/riicEfficiencyData.ts:104",
+            "scripts/generate-operator-skills.mjs:1"
+          ],
+          "basis": "AGENTS.md:20–22"
+        },
+        {
+          "id": "M09",
+          "priority": "低",
+          "area": "仓库规范",
+          "title": "页面内自有元素也普遍使用 :deep，样式职责不够清楚",
+          "verification": "静态审阅",
+          "description": "技能生成器、技能一览和通用设置对本页模板中的 div、label、fieldset 等也使用 :deep。基础计算器和排名页还各写一套篇幅较大的内联样式。选择器难以定位，排名页已有覆盖顺序问题。",
+          "suggestion": "本组件元素使用普通 scoped 选择器。仅穿透子组件内部时使用 :deep，弹层与程序创建的导出 DOM 按现有特例独立处理。先共享两套计算器表格规则，再按页面迁移其余样式。",
+          "locations": [
+            "src/pages/styles/skill-generator.css:1",
+            "src/pages/styles/skill-generator.css:49",
+            "src/pages/styles/operator-skills.css:147",
+            "src/pages/styles/settings.css:325",
+            "src/pages/BasicCalculatorPage.vue:3156",
+            "src/pages/EfficiencyRankingPage.vue:1303"
+          ],
+          "basis": "CONTEXT.md:65、178"
+        },
+        {
+          "id": "M10",
+          "priority": "低",
+          "area": "项目文档",
+          "title": "部分项目约定仍描述旧行为，容易把预期变更当成回归",
+          "verification": "文档、历史与代码核对",
+          "description": "CONTEXT 第 128 行仍把宿舍自动休整列作未实现，第 168 行已详细规定自动休整。第 207 行称没有模拟器和头像专测，package.json 已提供多个入口。第 141 行还描述独立的产物编辑开关，历史提交 877fa49 已移除该开关。第 77 行标注 192 行展示快照，实存 191 行。",
+          "suggestion": "将过时表述收敛到当前有效规则。测试说明区分已有回归与浏览器交互尚未覆盖的范围。独立产物开关属于记录滞后，不列为功能缺失。",
+          "locations": [
+            "CONTEXT.md:128",
+            "CONTEXT.md:141",
+            "CONTEXT.md:168",
+            "CONTEXT.md:207",
+            "package.json:20",
+            "package.json:26",
+            "CONTEXT.md:77"
+          ],
+          "basis": "AGENTS.md:44–46"
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "name": "验证跟进",
+      "items": [
+        {
+          "id": "T01",
+          "priority": "中",
+          "area": "回归测试",
+          "title": "按当前产物和干员映射更新排班导入回归",
+          "verification": "样例与数据变化",
+          "description": "第 89 行期望“贵金属”，输入原文是“赤金”。继续运行还会遇到旧的 35% 顺序及已移除的 40% 映射。",
+          "suggestion": "在隔离副本中按原文断言，以弑君者作为第三个 35% 候选，将跨房间去重改用当前有效的作战记录 35% 样例后，整条通过。历史 a63c55a 已移除那组 40% 配置。",
+          "locations": [
+            "scripts/schedule-import-regression.mjs:54",
+            "scripts/schedule-import-regression.mjs:89",
+            "scripts/schedule-import-regression.mjs:417",
+            "scripts/schedule-import-regression.mjs:547",
+            "scripts/schedule-import-regression.mjs:700",
+            "packages/riic-efficiency/src/data/percentage-operator-mappings.json:6"
+          ],
+          "sample": "npm run test:schedule-import"
+        },
+        {
+          "id": "T02",
+          "priority": "中",
+          "area": "回归测试",
+          "title": "补齐排班表标签回归的右满布局",
+          "verification": "样例缺少设施",
+          "description": "第 48 行要求“右满”，样例中没有当前满级条件所需的回收站。",
+          "suggestion": "只在样例补一座 3 级回收站后整条通过。建议补测有回收站但未满级的反例。",
+          "locations": [
+            "scripts/schedule-list-regression.mjs:30",
+            "scripts/schedule-list-regression.mjs:48",
+            "src/utils/schedule.ts:255",
+            "src/utils/schedule.ts:275"
+          ],
+          "sample": "npm run test:schedule-list"
+        },
+        {
+          "id": "T03",
+          "priority": "中",
+          "area": "回归测试",
+          "title": "更新模拟器布局回归的样式和结构断言",
+          "verification": "样式路径和结构变化",
+          "description": "第 83 行在 main.css 中查找出图描述样式，实际规则位于 simulator-export.css。",
+          "suggestion": "临时改读新文件后，第 121 行仍依赖旧的 simulator-layout-summary 结构。建议改为检查导出副本换行及布局读写行为。",
+          "locations": [
+            "scripts/simulator-layout-regression.mjs:70",
+            "scripts/simulator-layout-regression.mjs:83",
+            "scripts/simulator-layout-regression.mjs:121",
+            "src/pages/styles/simulator-export.css:40"
+          ],
+          "sample": "npm run test:simulator-layout"
+        },
+        {
+          "id": "T04",
+          "priority": "中",
+          "area": "回归测试",
+          "title": "改用可见结果验证模拟器的数值和单位",
+          "verification": "断言绑定源码写法",
+          "description": "第 154 行要求单位解析写成内联表达式，组件已提取 inferredUnit。",
+          "suggestion": "临时适配表达式后，第 247 行仍按旧样式组织匹配。优先断言显示数字、单位、悬停原值与计算样式。",
+          "locations": [
+            "scripts/simulator-result-regression.mjs:11",
+            "scripts/simulator-result-regression.mjs:154",
+            "scripts/simulator-result-regression.mjs:247",
+            "src/components/SimulatorDisplayValue.vue:36",
+            "src/components/SimulatorDisplayValue.vue:47"
+          ],
+          "sample": "npm run test:simulator-result"
+        },
+        {
+          "id": "T05",
+          "priority": "中",
+          "area": "回归测试",
+          "title": "补齐结果展示样例并保留缺价警告",
+          "verification": "测试字段缺失并涉及 F23",
+          "description": "第 404 行调用显示接口时，测试数据缺少 dormitoryRecoveries，读取 length 失败。",
+          "suggestion": "补空数组后，原有快照中的固源岩缺价警告消失。再显式传入固源岩为 null，191 行原始快照全部通过。保留原快照，分别修样例和缺价逻辑。",
+          "locations": [
+            "scripts/result-display-regression.mjs:372",
+            "scripts/result-display-regression.mjs:404",
+            "packages/riic-efficiency/src/utils/resultPresentation.ts:64",
+            "packages/riic-efficiency/src/utils/sanity.ts:225"
+          ],
+          "sample": "npm run test:result-display"
+        },
+        {
+          "id": "T06",
+          "priority": "中",
+          "area": "回归测试",
+          "title": "更新材料别名断言并验证未定价资源",
+          "verification": "旧别名断言遮住 F23",
+          "description": "第 60 行期望把配方“贵金属”当作产物“赤金”。现行 CONTEXT 第 90 行区分配方和实际资源键。",
+          "suggestion": "绕过这一旧断言后，第 81 行仍失败。输入固源岩 -1 时 missing 返回空数组。保留这一缺价测试，并补上缺键、null 和显式 0 三种输入。",
+          "locations": [
+            "scripts/sanity-regression.mjs:60",
+            "scripts/sanity-regression.mjs:80",
+            "scripts/sanity-regression.mjs:81",
+            "packages/riic-efficiency/src/utils/sanity.ts:213",
+            "CONTEXT.md:90"
+          ],
+          "sample": "npm run test:sanity"
+        },
+        {
+          "id": "T07",
+          "priority": "低",
+          "area": "代码格式",
+          "title": "处理 Prettier 检查中的 19 个文件",
+          "verification": "npm run format:check",
+          "description": "当前有 19 个文件未通过格式检查，其中 12 个是干员 JSON。",
+          "suggestion": "先核对生成脚本的输出格式，再分别处理页面、脚本和文档，避免格式变更淹没功能修复。",
+          "locations": [
+            "docs/模拟器快捷键.md",
+            "packages/riic-efficiency/data/operators/char_2024_chyue.json",
+            "packages/riic-efficiency/data/operators/char_243_waaifu.json",
+            "packages/riic-efficiency/data/operators/char_254_vodfox.json",
+            "packages/riic-efficiency/data/operators/char_381_bubble.json",
+            "packages/riic-efficiency/data/operators/char_400_weedy.json",
+            "packages/riic-efficiency/data/operators/char_4064_mlynar.json",
+            "packages/riic-efficiency/data/operators/char_4066_highmo.json",
+            "packages/riic-efficiency/data/operators/char_416_zumama.json",
+            "packages/riic-efficiency/data/operators/char_4208_wintim.json",
+            "packages/riic-efficiency/data/operators/char_433_windft.json",
+            "packages/riic-efficiency/data/operators/char_472_pasngr.json",
+            "packages/riic-efficiency/data/operators/char_474_glady.json",
+            "packages/riic-efficiency/data/ruleset.json",
+            "packages/riic-efficiency/src/utils/efficiency/aggregate.ts",
+            "packages/riic-efficiency/src/utils/resultDisplay.ts",
+            "public/assets/facility-operator-overrides.json",
+            "scripts/result-display-regression.mjs",
+            "src/pages/BasicCalculatorPage.vue"
+          ]
+        }
+      ]
+    }
+  ]
+}

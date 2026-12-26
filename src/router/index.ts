@@ -96,6 +96,12 @@ const router = createRouter({
       component: SettingsPage,
       meta: { title: "通用设置" },
     },
+    {
+      path: "/todo",
+      name: "review-todo",
+      component: () => import("@/pages/ReviewTodoPage.vue"),
+      meta: { title: "代码检查清单" },
+    },
   ],
 });
 
