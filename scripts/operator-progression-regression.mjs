@@ -10,6 +10,74 @@ const packageModule = await import(
 );
 
 {
+  const { parseOperatorProgressionImport } = packageModule;
+  const amiya = {
+    id: "char_002_amiya",
+    name: "阿米娅",
+    elite: 2,
+    level: 80,
+    own: true,
+  };
+  const guard = {
+    id: "char_1001_amiya2",
+    name: "阿米娅（近卫）",
+    elite: 0,
+    level: 0,
+    own: false,
+  };
+  const medic = { ...guard, id: "char_1037_amiya3", name: "阿米娅（医疗）" };
+  const aliases = { [guard.id]: amiya.id, [medic.id]: amiya.id };
+
+  function checkForms(forms, elite, level, owned = true) {
+    for (const entries of [forms, forms.toReversed()]) {
+      assert.deepEqual(parseOperatorProgressionImport(entries, aliases), [
+        { id: amiya.id, name: amiya.name, elite, level, owned },
+      ]);
+    }
+  }
+
+  checkForms([amiya, guard, medic], 2, 80);
+  checkForms(
+    [
+      { ...amiya, own: false },
+      { ...guard, own: true, elite: 1, level: 70, rarity: 0 },
+      { ...medic, own: true, elite: 2, level: 1 },
+    ],
+    2,
+    1,
+  );
+  checkForms(
+    [
+      { ...amiya, level: 20 },
+      { ...guard, own: true, elite: 2, level: 60 },
+      { ...medic, own: true, elite: 2, level: 40 },
+    ],
+    2,
+    60,
+  );
+  checkForms(
+    [{ ...amiya, elite: 0, level: 0, own: false }, guard, medic],
+    0,
+    1,
+    false,
+  );
+  const ownedMedic = { ...medic, own: true, elite: 2, level: 50 };
+  assert.deepEqual(
+    parseOperatorProgressionImport([guard, ownedMedic], aliases),
+    [{ id: amiya.id, name: medic.name, elite: 2, level: 50, owned: true }],
+  );
+  assert.throws(
+    () => parseOperatorProgressionImport([amiya, amiya], aliases),
+    /重复干员 ID/,
+  );
+  assert.throws(
+    () =>
+      parseOperatorProgressionImport([amiya, { ...guard, level: 91 }], aliases),
+    /无效干员记录/,
+  );
+}
+
+{
   const { resolveOperatorProgression } = packageModule;
   const skillFile = {
     id: "test_operator",

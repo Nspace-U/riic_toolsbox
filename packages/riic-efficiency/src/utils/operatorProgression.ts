@@ -77,7 +77,6 @@ export function progressionEntryFromUnknown(
   const name = typeof value.name === "string" ? value.name : "";
   const elite = Number(value.elite);
   const level = Number(value.level);
-  const rarity = Number(value.rarity);
   if (
     !id ||
     !name ||
@@ -87,10 +86,7 @@ export function progressionEntryFromUnknown(
     !Number.isInteger(level) ||
     level < 0 ||
     level > 90 ||
-    typeof value.own !== "boolean" ||
-    !Number.isInteger(rarity) ||
-    rarity < 1 ||
-    rarity > 6
+    typeof value.own !== "boolean"
   ) {
     return undefined;
   }
@@ -110,52 +106,39 @@ export function parseOperatorProgressionImport(
   if (!Array.isArray(value) || value.length === 0) {
     throw new Error("练度 JSON 必须是非空数组");
   }
-  const entries = value.map((item) => progressionEntryFromUnknown(item));
-  if (entries.some((entry) => !entry)) {
-    throw new Error("练度 JSON 包含无效干员记录");
-  }
-  const validEntries = entries as OperatorProgressionEntry[];
-  if (
-    new Set(validEntries.map((entry) => entry.id)).size !== validEntries.length
-  ) {
-    throw new Error("练度 JSON 包含重复干员 ID");
-  }
-
-  const sourceEntries = value as Array<Record<string, unknown>>;
-  const canonicalEntries = new Map<
-    string,
-    { entry: OperatorProgressionEntry; rarity: number }
-  >();
-  validEntries.forEach((entry, index) => {
-    const sourceEntry = sourceEntries[index];
-    if (!sourceEntry) {
+  const entries = new Map<string, OperatorProgressionEntry>();
+  for (const item of value) {
+    const entry = progressionEntryFromUnknown(item);
+    if (!entry) {
       throw new Error("练度 JSON 包含无效干员记录");
     }
-    const rarity = Number(sourceEntry.rarity);
-    const aliasId = Object.hasOwn(operatorIdAliases, entry.id)
-      ? operatorIdAliases[entry.id]
-      : undefined;
-    const canonicalId = typeof aliasId === "string" ? aliasId : entry.id;
-    const canonicalEntry = { ...entry, id: canonicalId };
-    const previous = canonicalEntries.get(canonicalId);
-    if (previous) {
-      if (
-        previous.entry.name !== canonicalEntry.name ||
-        previous.entry.elite !== canonicalEntry.elite ||
-        previous.entry.level !== canonicalEntry.level ||
-        previous.entry.owned !== canonicalEntry.owned ||
-        previous.rarity !== rarity
-      ) {
-        throw new Error(
-          `练度 JSON 中 ${canonicalEntry.name} 的多个形态数据冲突`,
-        );
-      }
-      return;
+    if (entries.has(entry.id)) {
+      throw new Error("练度 JSON 包含重复干员 ID");
     }
-    canonicalEntries.set(canonicalId, { entry: canonicalEntry, rarity });
-  });
+    entries.set(entry.id, entry);
+  }
 
-  return [...canonicalEntries.values()].map(({ entry }) => entry);
+  const merged = new Map(entries);
+  for (const [aliasId, canonicalId] of Object.entries(operatorIdAliases)) {
+    const form = entries.get(aliasId);
+    if (!form) {
+      continue;
+    }
+    merged.delete(aliasId);
+    const current = merged.get(canonicalId);
+    if (
+      !current ||
+      (form.owned && (!current.owned || isProgressionHigher(form, current)))
+    ) {
+      merged.set(canonicalId, {
+        ...form,
+        id: canonicalId,
+        name: entries.get(canonicalId)?.name ?? form.name,
+      });
+    }
+  }
+
+  return [...merged.values()];
 }
 
 export function cloneProgressionEntries(

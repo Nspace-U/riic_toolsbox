@@ -70,6 +70,8 @@ const {
   operatorIdAliases,
   itemTable,
   buildingData,
+  loading: baseDataLoading,
+  errorMessage: baseDataError,
   ready: baseDataReady,
 } = useBaseData();
 const recycleRules = computed(() =>
@@ -746,7 +748,12 @@ watch(
     >
       <template #extra>
         <a-space :size="6">
-          <a-button size="small" @click="openProgressionFilePicker">
+          <a-button
+            :disabled="!baseDataReady"
+            :loading="baseDataLoading"
+            size="small"
+            @click="openProgressionFilePicker"
+          >
             <template #icon><UploadOutlined /></template>
             导入
           </a-button>
@@ -760,9 +767,9 @@ watch(
         </a-space>
       </template>
       <a-alert
-        v-if="progressionError"
-        :message="progressionError"
-        closable
+        v-if="baseDataError || progressionError"
+        :message="baseDataError || progressionError"
+        :closable="!baseDataError"
         show-icon
         type="error"
         @close="progressionError = ''"
