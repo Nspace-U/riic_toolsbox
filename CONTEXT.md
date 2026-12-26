@@ -4,10 +4,12 @@
 
 本项目是用 Vue、TypeScript 和 Ant Design Vue 重构的明日方舟基建工具箱。当前基建效率计算已进入逻辑层实现阶段，前端计算器页面仍可独立接入。
 
+回归脚本按检测对象归入 [scripts 子目录](scripts/README.md)，同一功能的逻辑检查和浏览器检查放在一起。每项检查在 `package.json` 中都有对应的 `test:` 命令。
+
 ## 干员技能数据
 
-- 生成入口：`scripts/generate-operator-skills.mjs`
-- 人工覆盖：`scripts/operator-skill-overrides.mjs`
+- 生成入口：`scripts/operators/generate-operator-skills.mjs`
+- 人工覆盖：`scripts/operators/operator-skill-overrides.mjs`
 - 运行命令：`npm run generate:operator-skills`
 - 输出目录：`packages/riic-efficiency/data/operators/`
 - 规范：`干员技能JSON规范.md`
@@ -74,7 +76,7 @@
 - 排班模拟器结果区中赤金和中级作战记录的产出、消耗、速率、每日折算、队列量及无人机场景数值由通用设置统一控制为原始数量、点数或两种口径；默认及未指定模式时使用点数，换算为每个赤金 500 点、每本中级作战记录 1000 经验点数。产物已在当前行标题标明时，数量和点数值不重复资源单位；消耗材料名显示在数量前；双口径括号内的换算数值不带单位，设施订单明细复用订单摘要的数量、周期和材料格式，订单材料按“材料 × 数量”显示。队列产出汇总省略基础产出行，材料消耗合计不重复“材料消耗”前缀；设施明细按设施分组，并在组内列出统一命名的产出、材料与订单词条。每日产出与无人机场景卡片在双口径模式下，主值和净收入均采用“原始值（点数）”格式且不带资源单位，净收入保留标签、理智另行显示；无人机场景基础速率显示为“基础 原始值/小时（点数）”。卡片按可用宽度换行，关键数值不得以省略号截断。净额由主值承载时不追加无数值的“净收入”副行；无人机场景标题只显示产物名。模式全局保存在浏览器 `localStorage`，不写入排班数据；仅影响结果展示，不改变产量、材料流、理智值或独立基地点数。
 - 设施步骤只保存一份队列 × 设施数据 `facilitySteps.{plans,steps}`，按队列与按设施两种排列分别由 `buildFacilityStepCards` 和 `buildFacilityStepPanes` 按需拼接；模拟器按当前展开方式只构建一种，不再同时持有两套排列。
 - 结果区渲染由 `SimulatorDisplayValue`、`SimulatorDisplaySection`、`SimulatorDisplayCard`、`SimulatorDisplayTile` 承担，旧 `SimulatorCalculationStepContent.vue` 已删除；宿主按 `template` 切分渲染，占位符交给 `SimulatorNumericValue`（`signed` 决定是否带符号），因此逐数字的原始精度悬停保留。区块布局种类由宿主按结构推导，每日产出净量卡按 `main.raws[0].signed` 判定，格子图标按 `product` 查表，`eyebrow` 装饰标题由宿主写死；弱化（`muted`）与加粗差异已移除，容量括号和心情“计算过程”行改用默认行样式。
-- `npm run test:result-display` 用 `scripts/fixtures/result-display-golden.json` 固定结果区 192 行输出：每行同时记录成品文本与 `template`／`raws`（`s` 后缀表示 signed）数据形状，并覆盖按队列与按设施两种排列。
+- `npm run test:result-display` 用 `scripts/efficiency/fixtures/result-display-golden.json` 记录结果区预期输出，覆盖成品文本、`template`／`raws` 数据结构（`s` 后缀表示 signed）以及按队列与按设施两种排列。
 - 排班模拟器加载的效率目录是大型静态数据，使用 `shallowRef` 保存，避免干员目录和共享术语目录被深层代理。
 - `dailyFacilities` 覆盖所有队列，按物理设施 ID 和规范化产物名分组。同一房间换产物时每种产物各占一条，再次生产同一产物时合并。各组的基础、实际和有效产量及对应材料流均按完整排班循环时长折算，包含该房间空置或生产其他产物的时段。
 - 模拟器每日产出使用毛收入卡片整合净收入和对应等效理智，仅消耗资源追加到末尾，模拟器页面数字不使用千位分隔；每日产出和无人机策略产物卡片的背景色优先使用产物独立颜色，其次使用明确产出设施颜色的浅色背景，信用使用会客室颜色，无独立颜色且无产出来源的纯消耗资源和每日总理智卡保持原有背景；每日总理智使用独立横向卡片，显示 Torappu `AP_GAMEPLAY.png` 图标和数值，队列内部理智汇总保持原样。
@@ -205,9 +207,9 @@
 - 网页运行时统一读取 `public/assets/gamedata/latest/` 下的本地游戏数据快照和本地资源；头像徽标、干员头像和基建技能图标均使用本地资源，网页不直接请求外链；PRTS 实装顺序只由单独同步脚本写入快照，本次 Excel 同步不读取。计算结果直接区分干员效率与干员技能效率，小卡片首项单独使用不含心情的 `skillEfficiency`，每日产出按产物分别汇总。
 - 提交前应运行 `npm run lint`、`npm run format:check`、`npm run type-check` 和 `npm run build`；规则升级或新增目录时同步检查忽略范围。Lint 结果按默认规则处理，不为既有代码增加例外。
 - 后续新增房间生成入口应继续调用 `createDefaultRoomAssignment`，避免默认产物规则分散。
-- 仓库仍没有专用模拟器或头像测试；效率计算已有 `npm run test:efficiency` 的 SSR 回归入口。涉及浏览器交互、布局和性能的变更仍需要结合静态检查与实际页面回放验证，未验证的结果不得记录为已完成。
+- 模拟器回归脚本位于 `scripts/simulator/`，干员头像和效率计算回归分别使用 `npm run test:operator-avatar` 和 `npm run test:efficiency`。涉及浏览器交互、布局和性能的变更仍需要结合静态检查与实际页面回放验证，未验证的结果不得记录为已完成。
 - 槐琥属性折算回归场景已用当前计算器 SSR 断言 `槐琥=25%`、正义骑士号跨设施贡献 `5%`；`npm run test:efficiency` 已增加温蒂、冬时、槐琥、砾、薇薇安娜和设施级技能回归。
-- MAA 无人机候选收益的计算已在 `npm run test:efficiency` 中断言（含候选排序与置顶标记、无 `drones` 或目标无效队列不出候选、警告 `code` 分类）；面板候选行只在静态模板回归中校验，尚未在浏览器回放候选行的换行、横向滚动和窄屏表现。`scripts/simulator-result-regression.mjs` 读取源码前把 CRLF 归一为 LF，`scripts/simulator-layout-regression.mjs` 的导出图片行对齐断言按当前 `justifyContent = "flex-start"` 与整体居中实现更新。
+- MAA 无人机候选收益的计算已在 `npm run test:efficiency` 中断言（含候选排序与置顶标记、无 `drones` 或目标无效队列不出候选、警告 `code` 分类）；面板候选行只在静态模板回归中校验，尚未在浏览器回放候选行的换行、横向滚动和窄屏表现。`scripts/simulator/simulator-result-regression.mjs` 读取源码前把 CRLF 归一为 LF，`scripts/simulator/simulator-layout-regression.mjs` 的导出图片行对齐断言按当前 `justifyContent = "flex-start"` 与整体居中实现更新。
 - 剩余心情功能已通过本地浏览器回放验证头像徽标、心情公式和初始心情为 0 的步骤过滤；本轮新增的跨设施继承、循环归零、加工站/训练室不消耗和手动覆盖提醒已通过临时 SSR 断言，尚未新增正式自动化测试或本轮浏览器回放。
 - 本轮拖拽性能修复已完成静态检查和生产构建，但受浏览器自动化桥接限制尚未量化实际 FPS；后续需在可注入真实指针事件的环境回放有干员、空槽、跨队列和取消拖动。
 - 中文输入法首字符修复已改为名称位置原生输入框并通过静态检查；当前浏览器桥接无法注入真实 `composition*`/`keyCode 229` 事件，仍需在 Windows 中文输入法环境中实测凯尔希等名称。

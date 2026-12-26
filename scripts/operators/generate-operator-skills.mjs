@@ -5,15 +5,13 @@
 // =====================================================================
 import fs from "node:fs";
 import path from "node:path";
-import { fileURLToPath } from "node:url";
 
 import {
   OPERATOR_SKILL_OVERRIDES,
   overrideKey,
 } from "./operator-skill-overrides.mjs";
 
-const SCRIPT_DIR = path.dirname(fileURLToPath(import.meta.url));
-const ROOT = path.resolve(SCRIPT_DIR, "..");
+const ROOT = path.resolve(import.meta.dirname, "../..");
 const EXCEL_DIR = path.join(
   ROOT,
   "public",

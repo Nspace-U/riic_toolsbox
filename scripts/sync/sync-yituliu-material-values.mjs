@@ -1,12 +1,11 @@
 import { readFile, rename, unlink, writeFile } from "node:fs/promises";
-import { dirname, resolve } from "node:path";
-import { fileURLToPath } from "node:url";
+import { resolve } from "node:path";
 import { chromium } from "playwright-core";
 
 const YITULIU_URL = "https://ark.yituliu.cn/material/value";
 const ITEM_TABLE_PATH = "public/assets/gamedata/latest/excel/item_table.json";
 const OUTPUT_PATH = "public/assets/sanity-material-defaults.json";
-const projectRoot = resolve(dirname(fileURLToPath(import.meta.url)), "..");
+const projectRoot = resolve(import.meta.dirname, "../..");
 
 function isSanityMaterialItem(item) {
   return (

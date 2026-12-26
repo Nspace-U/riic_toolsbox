@@ -3,7 +3,7 @@ import { fileURLToPath, URL } from "node:url";
 import { defineConfig } from "vite";
 import vue from "@vitejs/plugin-vue";
 import vueDevTools from "vite-plugin-vue-devtools";
-import { reviewTodoPlugin } from "./scripts/reviewTodoPlugin.ts";
+import { reviewTodoPlugin } from "./scripts/review-todo/reviewTodoPlugin.ts";
 
 // https://vite.dev/config/
 export default defineConfig({

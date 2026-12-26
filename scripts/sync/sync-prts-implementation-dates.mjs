@@ -1,14 +1,13 @@
 import { createHash } from "node:crypto";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
-import { dirname, resolve } from "node:path";
-import { fileURLToPath } from "node:url";
+import { resolve } from "node:path";
 
 const PRTS_BASE_URL = "https://prts.wiki";
 const PRTS_API_URL = `${PRTS_BASE_URL}/api.php`;
 const PRTS_OPERATOR_LIST_URL = `${PRTS_BASE_URL}/w/%E5%B9%B2%E5%91%98%E4%B8%80%E8%A7%88`;
 const CHARACTER_TABLE_PATH =
   "public/assets/gamedata/latest/excel/character_table.json";
-const projectRoot = resolve(dirname(fileURLToPath(import.meta.url)), "..");
+const projectRoot = resolve(import.meta.dirname, "../..");
 const characterTablePath = resolve(projectRoot, CHARACTER_TABLE_PATH);
 const professionIconPath = resolve(
   projectRoot,

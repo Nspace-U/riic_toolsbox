@@ -135,7 +135,10 @@ try {
 
   const operatorAvatarStyles = compileStyle({
     source: readFileSync(
-      new URL("../src/components/styles/operator-avatar.css", import.meta.url),
+      new URL(
+        "../../src/components/styles/operator-avatar.css",
+        import.meta.url,
+      ),
       "utf8",
     ),
     filename: "OperatorAvatarDisplay.vue",

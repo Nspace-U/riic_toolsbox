@@ -1,12 +1,11 @@
 import assert from "node:assert/strict";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
-import { fileURLToPath, pathToFileURL } from "node:url";
+import { pathToFileURL } from "node:url";
 
-const root = path.resolve(fileURLToPath(new URL("..", import.meta.url)));
+const root = path.resolve(import.meta.dirname, "../..");
 const goldenPath = path.join(
-  root,
-  "scripts",
+  import.meta.dirname,
   "fixtures",
   "result-display-golden.json",
 );
@@ -551,8 +550,7 @@ for (const mode of ["raw", "points", "both"]) {
   );
   assert.equal(
     dailyBattleRecords.lines.some(
-      (line) =>
-        line.key === "net" && displayText(line.value) === "净收入",
+      (line) => line.key === "net" && displayText(line.value) === "净收入",
     ),
     false,
   );
@@ -592,10 +590,7 @@ for (const mode of ["raw", "points", "both"]) {
   const tradeStation = dailyOrderSummary.facilitySection.entries.find(
     (entry) => displayText(entry.title) === "贸易站",
   );
-  assert.equal(
-    displayText(dailyOrderSummary.entry.title),
-    "贸易站",
-  );
+  assert.equal(displayText(dailyOrderSummary.entry.title), "贸易站");
   assert.equal(
     displayText(dailyOrderSummary.row.label),
     "订单摘要 · 2贵金属订单 · 30%",
@@ -633,10 +628,7 @@ for (const mode of ["raw", "points", "both"]) {
   assert.equal(queueGoldMaterialBase, undefined);
   assert.equal(displayText(dailyGoldRate.label), "总产出速率");
   assert.equal(displayText(dailyGoldQueueOutput.label), "队列折算总产出");
-  assert.equal(
-    displayText(queueGoldMaterial.label),
-    "队列折算总消耗",
-  );
+  assert.equal(displayText(queueGoldMaterial.label), "队列折算总消耗");
   assert.equal(
     displayText(
       dailyLmdMaterials.rows.find(
@@ -660,9 +652,7 @@ for (const mode of ["raw", "points", "both"]) {
       displayText(goldMaterialRate.value),
       "赤金 -1.17/小时（-585）",
     );
-    assert.ok(
-      displayText(goldOrder.value).includes("赤金 × 2（1000）"),
-    );
+    assert.ok(displayText(goldOrder.value).includes("赤金 × 2（1000）"));
     assert.equal(displayText(dailyGoldRate.value), "0.84/小时（420）");
     assert.ok(displayText(queueGoldMaterial.value).includes("赤金 -"));
   }

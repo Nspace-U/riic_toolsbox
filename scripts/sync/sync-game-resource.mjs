@@ -1,7 +1,6 @@
 import { createHash } from "node:crypto";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { dirname, resolve } from "node:path";
-import { fileURLToPath } from "node:url";
 
 const REPOSITORY = "yuanyan3060/ArknightsGameResource";
 const API_URL = `https://api.github.com/repos/${REPOSITORY}`;
@@ -14,7 +13,7 @@ const GAMEDATA_FILES = [
   "item_table",
   "uniequip_table",
 ];
-const projectRoot = resolve(dirname(fileURLToPath(import.meta.url)), "..");
+const projectRoot = resolve(import.meta.dirname, "../..");
 const publicAssetsRoot = resolve(projectRoot, "public/assets");
 
 const DATA_FILES = [

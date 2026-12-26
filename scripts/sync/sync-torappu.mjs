@@ -1,6 +1,5 @@
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { dirname, resolve } from "node:path";
-import { fileURLToPath } from "node:url";
 
 const TORAPPU_URL = "https://torappu.prts.wiki";
 const SOURCE_URL = `${TORAPPU_URL}/diff`;
@@ -14,7 +13,7 @@ const GAMEDATA_FILES = [
   "gamedata_const",
   "item_table",
 ];
-const projectRoot = resolve(dirname(fileURLToPath(import.meta.url)), "..");
+const projectRoot = resolve(import.meta.dirname, "../..");
 const publicAssetsRoot = resolve(projectRoot, "public/assets");
 
 const DATA_FILES = [

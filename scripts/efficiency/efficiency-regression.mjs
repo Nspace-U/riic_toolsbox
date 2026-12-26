@@ -1,10 +1,10 @@
 import assert from "node:assert/strict";
 import { readFile, readdir } from "node:fs/promises";
 import path from "node:path";
-import { fileURLToPath, pathToFileURL } from "node:url";
+import { pathToFileURL } from "node:url";
 import { createServer } from "vite";
 
-const projectRoot = path.resolve(fileURLToPath(new URL("..", import.meta.url)));
+const projectRoot = path.resolve(import.meta.dirname, "../..");
 const packageRoot = path.join(projectRoot, "packages", "riic-efficiency");
 
 async function readJson(filePath) {

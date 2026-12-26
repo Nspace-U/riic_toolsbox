@@ -15,7 +15,7 @@ import type {
   ReviewProgress,
   ReviewStatus,
   ReviewUpdate,
-} from "../src/types/reviewTodo.ts";
+} from "../../src/types/reviewTodo.ts";
 
 function isLocalRequest(request: IncomingMessage): boolean {
   const { host, origin } = request.headers;

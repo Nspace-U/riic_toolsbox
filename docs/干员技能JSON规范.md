@@ -10,7 +10,7 @@
 npm run generate:operator-skills
 ```
 
-生成脚本为 `scripts/generate-operator-skills.mjs`，覆盖表为 `scripts/operator-skill-overrides.mjs`。
+生成脚本为 `scripts/operators/generate-operator-skills.mjs`，覆盖表为 `scripts/operators/operator-skill-overrides.mjs`。
 
 脚本只读取当前项目的三份游戏数据快照：
 
@@ -413,7 +413,7 @@ npm run generate:operator-skills
 提交生成结果前至少执行：
 
 ```bash
-node --check scripts/generate-operator-skills.mjs
+node --check scripts/operators/generate-operator-skills.mjs
 npm run generate:operator-skills
 ```
 

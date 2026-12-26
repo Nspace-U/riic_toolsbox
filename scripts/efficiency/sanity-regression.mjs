@@ -1,9 +1,9 @@
 import assert from "node:assert/strict";
 import path from "node:path";
-import { fileURLToPath, pathToFileURL } from "node:url";
+import { pathToFileURL } from "node:url";
 import { createServer } from "vite";
 
-const projectRoot = path.resolve(fileURLToPath(new URL("..", import.meta.url)));
+const projectRoot = path.resolve(import.meta.dirname, "../..");
 const packageModule = await import(
   pathToFileURL(
     path.join(projectRoot, "packages", "riic-efficiency", "dist", "index.js"),

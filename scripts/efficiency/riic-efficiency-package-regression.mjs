@@ -1,9 +1,9 @@
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import path from "node:path";
-import { fileURLToPath, pathToFileURL } from "node:url";
+import { pathToFileURL } from "node:url";
 
-const root = path.resolve(fileURLToPath(new URL("..", import.meta.url)));
+const root = path.resolve(import.meta.dirname, "../..");
 const packageModule = await import(
   pathToFileURL(
     path.join(root, "packages", "riic-efficiency", "dist", "index.js"),
